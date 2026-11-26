@@ -1,0 +1,588 @@
+import { useState } from "react";
+import { useApp } from "../context/AppContext";
+import { formatPrice, formatEMI } from "../data/cars";
+import { CarCard } from "../components/CarCard";
+import Icon from "../components/Icon";
+import "./DetailPage.css";
+
+const INSPECTION_CATEGORIES = [
+  {
+    name: "Engine & Powertrain",
+    score: "32/32 Points",
+    status: "Passed",
+    items: ["Engine Oil & Filter condition", "Coolant level & radiator check", "Turbocharger boost pressure", "Transmission gear shift fluidity", "Exhaust emission test"]
+  },
+  {
+    name: "Brakes & Suspension",
+    score: "28/28 Points",
+    status: "Passed",
+    items: ["Brake pad thickness (> 75%)", "ABS electronic sensor calibration", "Shock absorber rebound damping", "Wheel bearing integrity", "Tyre tread depth (> 5mm remaining)"]
+  },
+  {
+    name: "Electricals & Battery",
+    score: "30/30 Points",
+    status: "Passed",
+    items: ["12V / High voltage battery health check", "Alternator charging voltage", "Infotainment & touchscreen response", "Headlamps, LED DRLs & tail lights", "Instrument cluster diagnostics"]
+  },
+  {
+    name: "Exterior & Body Frame",
+    score: "30/30 Points",
+    status: "Passed",
+    items: ["No structural apron or pillar repairs", "Paint thickness meter verified", "Windshield & side glass genuine stamp", "Door latch & boot seal check", "Underbody zero rust inspection"]
+  },
+  {
+    name: "Interior & Air Conditioning",
+    score: "20/20 Points",
+    status: "Passed",
+    items: ["Dual-zone AC chilling performance", "Airbag sensor continuity check", "Upholstery & seat foam condition", "Power window motor speeds", "Cabin deodorization & sanitize treatment"]
+  }
+];
+
+export default function DetailPage() {
+  const { selectedCar: car, cars, navigate, toggleWishlist, wishlist, showToast, bookTestDrive } = useApp();
+  const [activePhoto, setActivePhoto] = useState(0);
+  const [activeTab, setActiveTab] = useState("overview");
+  const [testDriveModal, setTestDriveModal] = useState(false);
+  const [contactModal, setContactModal] = useState(false);
+
+  // EMI Calculator states
+  const [downPaymentPct, setDownPaymentPct] = useState(20);
+  const [tenureYears, setTenureYears] = useState(5);
+  const interestRate = 8.75; // Annual %
+
+  // Test drive form
+  const [tdForm, setTdForm] = useState({
+    date: new Date(Date.now() + 86400000).toISOString().split("T")[0],
+    time: "11:00 AM",
+    name: "",
+    phone: ""
+  });
+
+  if (!car) {
+    navigate("browse");
+    return null;
+  }
+
+  const gallery = car.gallery && car.gallery.length > 0 ? car.gallery : [car.image];
+  const wished = wishlist.some(c => c.id === car.id);
+  const similar = cars.filter(c => c.id !== car.id && (c.type === car.type || c.make === car.make)).slice(0, 3);
+
+  // EMI Math
+  const principal = car.price * (1 - downPaymentPct / 100);
+  const r = (interestRate / 100) / 12;
+  const n = tenureYears * 12;
+  const calculatedEMI = Math.round((principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+  const totalPayable = calculatedEMI * n;
+  const totalInterest = Math.max(0, totalPayable - principal);
+
+  const handleBookTestDrive = (e) => {
+    e.preventDefault();
+    if (!tdForm.name || !tdForm.phone) {
+      showToast("Please enter your name and phone number", "warn");
+      return;
+    }
+    bookTestDrive(car, tdForm);
+    setTestDriveModal(false);
+  };
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      showToast("Listing link copied to clipboard!", "success");
+    } else {
+      showToast("Listing shared!", "default");
+    }
+  };
+
+  return (
+    <div className="detail-page page-enter">
+      <div className="detail-inner">
+        {/* BREADCRUMB */}
+        <div className="breadcrumb">
+          <button onClick={() => navigate("home")}>Home</button>
+          <Icon name="chevronRight" size={13} />
+          <button onClick={() => navigate("browse")}>Inventory</button>
+          <Icon name="chevronRight" size={13} />
+          <span>{car.year} {car.make} {car.model}</span>
+        </div>
+
+        <div className="detail-layout">
+          {/* LEFT COLUMN: Gallery & Deep Tabs */}
+          <div className="detail-left">
+            {/* Gallery Section */}
+            <div className="detail-gallery-card">
+              <div className="dg-main-photo">
+                <img
+                  src={gallery[activePhoto] || car.image}
+                  alt={`${car.make} ${car.model}`}
+                  className="dg-hero-img"
+                />
+                <div className="dg-badges">
+                  {car.badge && <span className="dg-badge featured">{car.badge}</span>}
+                  <span className="dg-badge verified">
+                    <Icon name="shield" size={12} /> 140-Point Certified
+                  </span>
+                </div>
+                <div className="dg-actions">
+                  <button
+                    className={`dg-btn-icon ${wished ? "active" : ""}`}
+                    onClick={(e) => toggleWishlist(e, car)}
+                    title="Save to Wishlist"
+                  >
+                    <Icon name={wished ? "heartFill" : "heart"} size={17} />
+                  </button>
+                  <button className="dg-btn-icon" onClick={handleShare} title="Share Car">
+                    <Icon name="share" size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Thumbnails */}
+              {gallery.length > 1 && (
+                <div className="dg-thumbs">
+                  {gallery.map((img, i) => (
+                    <button
+                      key={i}
+                      className={`dg-thumb ${activePhoto === i ? "active" : ""}`}
+                      onClick={() => setActivePhoto(i)}
+                    >
+                      <img src={img} alt={`Angle ${i + 1}`} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Navigation Tabs */}
+            <div className="detail-tabs">
+              <button
+                className={`d-tab ${activeTab === "overview" ? "active" : ""}`}
+                onClick={() => setActiveTab("overview")}
+              >
+                Overview & Features
+              </button>
+              <button
+                className={`d-tab ${activeTab === "inspection" ? "active" : ""}`}
+                onClick={() => setActiveTab("inspection")}
+              >
+                140-Point Inspection Report
+              </button>
+              <button
+                className={`d-tab ${activeTab === "emi" ? "active" : ""}`}
+                onClick={() => setActiveTab("emi")}
+              >
+                Loan & EMI Calculator
+              </button>
+              <button
+                className={`d-tab ${activeTab === "seller" ? "active" : ""}`}
+                onClick={() => setActiveTab("seller")}
+              >
+                Seller & Location
+              </button>
+            </div>
+
+            {/* TAB CONTENT 1: OVERVIEW */}
+            {activeTab === "overview" && (
+              <div className="tab-pane fade-in">
+                <div className="detail-card">
+                  <h3>Vehicle Description</h3>
+                  <p className="dc-description">{car.description}</p>
+
+                  <h3 style={{ marginTop: 28, marginBottom: 16 }}>Key Specifications</h3>
+                  <div className="specs-table-grid">
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="calendar" size={14} /> Manufacturing Year</span>
+                      <span className="st-val">{car.year}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="speedometer" size={14} /> Kilometers Driven</span>
+                      <span className="st-val">{car.km.toLocaleString("en-IN")} km</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="fuel" size={14} /> Fuel Type</span>
+                      <span className="st-val">{car.fuel}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="gear" size={14} /> Transmission</span>
+                      <span className="st-val">{car.transmission}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="car" size={14} /> Engine / Powertrain</span>
+                      <span className="st-val">{car.engine}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="user" size={14} /> Ownership</span>
+                      <span className="st-val">{car.owners === 1 ? "1st Owner (Single Hand)" : `${car.owners} Owners`}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="tag" size={14} /> Registration RTO</span>
+                      <span className="st-val">{car.rto || "Gujarat Registered"}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="shield" size={14} /> Insurance Status</span>
+                      <span className="st-val">{car.insurance || "Comprehensive Valid"}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="trending" size={14} /> Fuel Economy / Range</span>
+                      <span className="st-val">{car.mileage || "18.5 kmpl"}</span>
+                    </div>
+                    <div className="st-item">
+                      <span className="st-lbl"><Icon name="mapPin" size={14} /> Registered City</span>
+                      <span className="st-val">{car.location}, Gujarat</span>
+                    </div>
+                  </div>
+
+                  <div className="dc-perks-box">
+                    <div className="dcp-title">Guaranteed with this purchase:</div>
+                    <div className="dcp-grid">
+                      <div className="dcp-item">
+                        <Icon name="check" size={16} /> 7-Day Money Back Trial
+                      </div>
+                      <div className="dcp-item">
+                        <Icon name="check" size={16} /> Free RC Transfer & Paperwork
+                      </div>
+                      <div className="dcp-item">
+                        <Icon name="check" size={16} /> 6-Month Engine & Gearbox Warranty
+                      </div>
+                      <div className="dcp-item">
+                        <Icon name="check" size={16} /> Zero Commission / Direct Deal
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB CONTENT 2: 140-POINT INSPECTION */}
+            {activeTab === "inspection" && (
+              <div className="tab-pane fade-in">
+                <div className="detail-card">
+                  <div className="inspection-header">
+                    <div>
+                      <h3>140-Point Technical Inspection</h3>
+                      <p>Inspected by certified CarExchange master technicians in {car.location}.</p>
+                    </div>
+                    <div className="inspection-score-badge">
+                      <span className="isb-num">{car.inspectionScore || 96}/100</span>
+                      <span className="isb-lbl">Certified Pass</span>
+                    </div>
+                  </div>
+
+                  <div className="inspection-categories">
+                    {INSPECTION_CATEGORIES.map((cat, idx) => (
+                      <div key={idx} className="ic-card">
+                        <div className="ic-top">
+                          <div className="ic-name">
+                            <Icon name="check" size={16} />
+                            <strong>{cat.name}</strong>
+                          </div>
+                          <span className="ic-score">{cat.score} • {cat.status}</span>
+                        </div>
+                        <ul className="ic-list">
+                          {cat.items.map((item, i) => (
+                            <li key={i}>
+                              <span className="ic-bullet">✓</span> {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB CONTENT 3: EMI CALCULATOR */}
+            {activeTab === "emi" && (
+              <div className="tab-pane fade-in">
+                <div className="detail-card">
+                  <h3>Interactive Loan & EMI Calculator</h3>
+                  <p className="dc-description">Customize your down payment and tenure to plan your monthly budget.</p>
+
+                  <div className="emi-calculator-grid">
+                    <div className="emi-inputs">
+                      <div className="emi-input-field">
+                        <div className="eif-header">
+                          <label>Down Payment ({downPaymentPct}%)</label>
+                          <span>₹{(car.price * (downPaymentPct / 100)).toLocaleString("en-IN")}</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="10"
+                          max="80"
+                          step="5"
+                          value={downPaymentPct}
+                          onChange={e => setDownPaymentPct(Number(e.target.value))}
+                          className="emi-slider"
+                        />
+                        <div className="slider-limits">
+                          <span>10% (Min)</span>
+                          <span>80% (Max)</span>
+                        </div>
+                      </div>
+
+                      <div className="emi-input-field">
+                        <div className="eif-header">
+                          <label>Loan Tenure</label>
+                          <span>{tenureYears} Years ({tenureYears * 12} Months)</span>
+                        </div>
+                        <div className="tenure-pills">
+                          {[1, 2, 3, 4, 5, 7].map(yrs => (
+                            <button
+                              key={yrs}
+                              className={`tp-btn ${tenureYears === yrs ? "active" : ""}`}
+                              onClick={() => setTenureYears(yrs)}
+                            >
+                              {yrs}Y
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="emi-note">
+                        <Icon name="info" size={15} /> Fixed interest rate calculated at {interestRate}% p.a. through our partner banks (HDFC, ICICI, SBI).
+                      </div>
+                    </div>
+
+                    <div className="emi-summary-box">
+                      <div className="esb-title">Estimated Monthly Payment</div>
+                      <div className="esb-amount">₹{calculatedEMI.toLocaleString("en-IN")} <span>/ month</span></div>
+
+                      <div className="esb-breakdown">
+                        <div className="esb-row">
+                          <span>Loan Principal:</span>
+                          <strong>₹{Math.round(principal).toLocaleString("en-IN")}</strong>
+                        </div>
+                        <div className="esb-row">
+                          <span>Total Interest:</span>
+                          <strong>₹{Math.round(totalInterest).toLocaleString("en-IN")}</strong>
+                        </div>
+                        <div className="esb-row total">
+                          <span>Total Loan Repayable:</span>
+                          <strong>₹{Math.round(totalPayable).toLocaleString("en-IN")}</strong>
+                        </div>
+                      </div>
+
+                      <button className="esb-apply-btn" onClick={() => showToast("Loan pre-approval application initiated!", "success")}>
+                        Apply for Instant Car Loan →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB CONTENT 4: SELLER INFO */}
+            {activeTab === "seller" && (
+              <div className="tab-pane fade-in">
+                <div className="detail-card">
+                  <h3>Seller Profile & Dealership</h3>
+                  <div className="seller-profile-box">
+                    <div className="sp-header">
+                      <div className="sp-avatar">{car.seller?.[0] || "S"}</div>
+                      <div>
+                        <h4>{car.seller}</h4>
+                        <span className="sp-badge"><Icon name="shield" size={12} /> {car.sellerType || "Verified Dealer"}</span>
+                      </div>
+                      <div className="sp-rating">
+                        <Icon name="star" size={14} color="#F59E0B" /> {car.rating || 4.8} ({car.reviews || 24} reviews)
+                      </div>
+                    </div>
+
+                    <div className="sp-details">
+                      <div className="spd-row">
+                        <Icon name="mapPin" size={16} />
+                        <span>Showroom / Hub Location: {car.location}, Gujarat</span>
+                      </div>
+                      <div className="spd-row">
+                        <Icon name="phone" size={16} />
+                        <span>Direct Telephone: {car.phone}</span>
+                      </div>
+                      <div className="spd-row">
+                        <Icon name="calendar" size={16} />
+                        <span>Listed: {car.posted}</span>
+                      </div>
+                    </div>
+
+                    <div className="sp-btns">
+                      <button className="sp-btn-phone" onClick={() => setContactModal(true)}>
+                        <Icon name="phone" size={16} /> Call Seller ({car.phone})
+                      </button>
+                      <button className="sp-btn-whatsapp" onClick={() => showToast("Opening WhatsApp chat with seller...", "success")}>
+                        Chat on WhatsApp
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* RIGHT COLUMN: Price Card & Immediate Action */}
+          <div className="detail-right">
+            <div className="pricing-action-card">
+              <div className="pac-header">
+                <span className="pac-make">{car.make}</span>
+                <h2>{car.year} {car.model}</h2>
+                <div className="pac-loc">
+                  <Icon name="mapPin" size={13} /> {car.location}, Gujarat
+                </div>
+              </div>
+
+              <div className="pac-pricing-box">
+                <div className="pac-price">{formatPrice(car.price)}</div>
+                <div className="pac-emi-tag">
+                  EMI starting from <strong>{formatEMI(car.price)}</strong>
+                </div>
+              </div>
+
+              <div className="pac-key-chips">
+                <span className="pac-chip"><Icon name="speedometer" size={12} /> {car.km.toLocaleString("en-IN")} km</span>
+                <span className="pac-chip"><Icon name="fuel" size={12} /> {car.fuel}</span>
+                <span className="pac-chip"><Icon name="gear" size={12} /> {car.transmission}</span>
+                <span className="pac-chip"><Icon name="user" size={12} /> {car.owners === 1 ? "1st Owner" : `${car.owners} Owners`}</span>
+              </div>
+
+              <div className="pac-cta-buttons">
+                <button className="pac-btn-primary" onClick={() => setTestDriveModal(true)}>
+                  <Icon name="calendar" size={16} /> Book Free Test Drive
+                </button>
+                <button className="pac-btn-secondary" onClick={() => setContactModal(true)}>
+                  <Icon name="phone" size={16} /> Contact Seller Directly
+                </button>
+              </div>
+
+              <div className="pac-guarantees">
+                <div className="pac-g-item">
+                  <Icon name="check" size={14} color="#10B981" /> Free Doorstep Test Drive Available
+                </div>
+                <div className="pac-g-item">
+                  <Icon name="check" size={14} color="#10B981" /> 140-Point Inspection Passed
+                </div>
+                <div className="pac-g-item">
+                  <Icon name="check" size={14} color="#10B981" /> Zero Commission / No Hidden Cost
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* SIMILAR CARS */}
+        {similar.length > 0 && (
+          <section className="similar-section">
+            <div className="section-head">
+              <div>
+                <div className="section-label">Recommendations</div>
+                <h2>Similar Cars You May Like</h2>
+              </div>
+              <button className="section-link" onClick={() => navigate("browse")}>
+                View All <Icon name="arrowRight" size={14} />
+              </button>
+            </div>
+            <div className="similar-grid">
+              {similar.map(c => (
+                <CarCard key={c.id} car={c} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* TEST DRIVE BOOKING MODAL */}
+      {testDriveModal && (
+        <div className="modal-overlay fade-in" onClick={() => setTestDriveModal(false)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Schedule Free Test Drive</h3>
+              <button className="modal-close" onClick={() => setTestDriveModal(false)}>
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+            <p className="modal-subtitle">Experience {car.year} {car.make} {car.model} at your doorstep or our {car.location} center.</p>
+
+            <form onSubmit={handleBookTestDrive} className="modal-form">
+              <div className="modal-field">
+                <label>Select Preferred Date *</label>
+                <input
+                  type="date"
+                  required
+                  value={tdForm.date}
+                  onChange={e => setTdForm(f => ({ ...f, date: e.target.value }))}
+                />
+              </div>
+
+              <div className="modal-field">
+                <label>Preferred Time Slot *</label>
+                <select
+                  value={tdForm.time}
+                  onChange={e => setTdForm(f => ({ ...f, time: e.target.value }))}
+                >
+                  <option value="10:00 AM">10:00 AM – Morning</option>
+                  <option value="12:00 PM">12:00 PM – Noon</option>
+                  <option value="03:00 PM">03:00 PM – Afternoon</option>
+                  <option value="05:30 PM">05:30 PM – Evening</option>
+                </select>
+              </div>
+
+              <div className="modal-field">
+                <label>Full Name *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Arjun Patel"
+                  required
+                  value={tdForm.name}
+                  onChange={e => setTdForm(f => ({ ...f, name: e.target.value }))}
+                />
+              </div>
+
+              <div className="modal-field">
+                <label>Mobile Number (WhatsApp) *</label>
+                <input
+                  type="tel"
+                  placeholder="+91 98765 00000"
+                  required
+                  value={tdForm.phone}
+                  onChange={e => setTdForm(f => ({ ...f, phone: e.target.value }))}
+                />
+              </div>
+
+              <button type="submit" className="modal-submit-btn">
+                Confirm Test Drive Booking →
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* CONTACT SELLER MODAL */}
+      {contactModal && (
+        <div className="modal-overlay fade-in" onClick={() => setContactModal(false)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Direct Seller Connection</h3>
+              <button className="modal-close" onClick={() => setContactModal(false)}>
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+
+            <div className="seller-contact-content">
+              <div className="scc-icon">📞</div>
+              <h4>{car.seller}</h4>
+              <p className="scc-phone">{car.phone}</p>
+              <span className="scc-verified"><Icon name="shield" size={12} /> Verified Gujarati Seller</span>
+
+              <div className="scc-btns">
+                <a href={`tel:${car.phone}`} className="scc-call-btn" onClick={() => showToast(`Calling ${car.phone}...`, "success")}>
+                  Call Now
+                </a>
+                <button className="scc-chat-btn" onClick={() => { setContactModal(false); showToast("WhatsApp chat initiated!", "success"); }}>
+                  Open WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
