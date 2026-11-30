@@ -4,7 +4,7 @@ import Icon from "../components/Icon";
 import "./ContactPage.css";
 
 export default function ContactPage() {
-  const { showToast } = useApp();
+  const { showToast, goBack } = useApp();
   const [form, setForm] = useState({ name: "", email: "", phone: "", hub: "Ahmedabad", message: "" });
   const [sent, setSent] = useState(false);
 
@@ -22,6 +22,12 @@ export default function ContactPage() {
 
   return (
     <div className="contact-page page-enter">
+      <div className="page-top-back-row" style={{ maxWidth: 1200, margin: "0 auto", padding: "16px 24px 0" }}>
+        <button className="top-back-pill" onClick={goBack} title="Go back">
+          <Icon name="arrowLeft" size={13} /> Back to Marketplace
+        </button>
+      </div>
+
       {/* HERO */}
       <div className="contact-hero">
         <div className="contact-hero-inner">

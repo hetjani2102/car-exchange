@@ -6,7 +6,7 @@ import Icon from "../components/Icon";
 import "./ProfilePage.css";
 
 export default function ProfilePage() {
-  const { user, logout, navigate, showToast, cars, wishlist, bookings, reservations } = useApp();
+  const { user, logout, navigate, goBack, showToast, cars, wishlist, bookings, reservations } = useApp();
   const [activeTab, setActiveTab] = useState(reservations && reservations.length > 0 ? "reservations" : "bookings");
 
   if (!user) {
@@ -20,6 +20,12 @@ export default function ProfilePage() {
   return (
     <div className="profile-page page-enter">
       <div className="profile-inner">
+        <div className="page-top-back-row">
+          <button className="top-back-pill" onClick={goBack} title="Go back">
+            <Icon name="arrowLeft" size={13} /> Back to Marketplace
+          </button>
+        </div>
+
         {/* HEADER PROFILE CARD */}
         <div className="profile-header-card">
           <div className="phc-avatar">

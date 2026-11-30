@@ -23,7 +23,7 @@ const SPEC_KEYS = [
 ];
 
 export default function ComparePage() {
-  const { compareCars, setCompareCars, navigate, cars } = useApp();
+  const { compareCars, setCompareCars, navigate, goBack, cars } = useApp();
   const suggestions = cars.filter(c => !compareCars.some(x => x.id === c.id)).slice(0, 4);
 
   const removeFromCompare = (id) => setCompareCars(prev => prev.filter(c => c.id !== id));
@@ -41,6 +41,12 @@ export default function ComparePage() {
   return (
     <div className="compare-page page-enter">
       <div className="compare-inner">
+        <div className="page-top-back-row">
+          <button className="top-back-pill" onClick={goBack} title="Go back">
+            <Icon name="arrowLeft" size={13} /> Back to Marketplace
+          </button>
+        </div>
+
         <div className="compare-header">
           <div>
             <h1>Side-by-Side Car Comparison</h1>

@@ -3,10 +3,16 @@ import Icon from "../components/Icon";
 import "./AboutPage.css";
 
 export default function AboutPage() {
-  const { navigate } = useApp();
+  const { navigate, goBack } = useApp();
 
   return (
     <div className="about-page page-enter">
+      <div className="page-top-back-row" style={{ maxWidth: 1200, margin: "0 auto", padding: "16px 24px 0" }}>
+        <button className="top-back-pill" onClick={goBack} title="Go back">
+          <Icon name="arrowLeft" size={13} /> Back to Marketplace
+        </button>
+      </div>
+
       {/* HERO */}
       <section className="about-hero">
         <div className="about-hero-inner">

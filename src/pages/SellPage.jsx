@@ -71,7 +71,7 @@ const SAMPLE_RTO_DATABASE = {
 };
 
 export default function SellPage() {
-  const { navigate, user, addListing, showToast } = useApp();
+  const { navigate, user, addListing, showToast, goBack } = useApp();
   const [step, setStep] = useState(0);
   const [publishedCar, setPublishedCar] = useState(null);
   const [regInput, setRegInput] = useState("");
@@ -203,6 +203,12 @@ export default function SellPage() {
   return (
     <div className="sell-page page-enter">
       <div className="sell-inner">
+        <div className="page-top-back-row">
+          <button className="top-back-pill" onClick={goBack} title="Go back">
+            <Icon name="arrowLeft" size={13} /> Back to Marketplace
+          </button>
+        </div>
+
         <div className="sell-header">
           <span className="sell-tag">Direct Seller Hub</span>
           <h1>Sell Your Car in Gujarat</h1>

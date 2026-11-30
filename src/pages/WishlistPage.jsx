@@ -4,7 +4,7 @@ import Icon from "../components/Icon";
 import "./WishlistPage.css";
 
 export default function WishlistPage() {
-  const { wishlist, navigate, user, login, showToast } = useApp();
+  const { wishlist, navigate, goBack, user, login, showToast } = useApp();
 
   const handleQuickDemo = () => {
     login({
@@ -45,6 +45,12 @@ export default function WishlistPage() {
   return (
     <div className="wishlist-page page-enter">
       <div className="wishlist-inner">
+        <div className="page-top-back-row">
+          <button className="top-back-pill" onClick={goBack} title="Go back">
+            <Icon name="arrowLeft" size={13} /> Back to Marketplace
+          </button>
+        </div>
+
         <div className="wishlist-header">
           <div>
             <h1>Saved Vehicles ({wishlist.length})</h1>

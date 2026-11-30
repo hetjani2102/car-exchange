@@ -19,6 +19,32 @@
   margin-bottom: 24px;
 }
 
+.breadcrumb-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--surface) !important;
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 6px;
+  color: var(--text) !important;
+  font-weight: 700 !important;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: var(--shadow-sm);
+}
+.breadcrumb-back-btn:hover {
+  background: var(--primary-light) !important;
+  border-color: var(--primary);
+  color: var(--primary) !important;
+  transform: translateX(-2px);
+}
+.bc-divider {
+  color: var(--border);
+  margin: 0 4px;
+}
+
 .breadcrumb button {
   background: none;
   color: var(--muted);

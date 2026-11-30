@@ -6,7 +6,7 @@ import Icon from "../components/Icon";
 import "./BrowsePage.css";
 
 export default function BrowsePage() {
-  const { cars, browseFilters, setBrowseFilters } = useApp();
+  const { cars, browseFilters, setBrowseFilters, navigate, goBack } = useApp();
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("newest");
   const [search, setSearch] = useState(browseFilters.search || "");
@@ -117,6 +117,15 @@ export default function BrowsePage() {
       <div className="browse-header">
         <div className="browse-header-inner">
           <div>
+            <div className="page-nav-crumb">
+              <button className="top-back-pill" onClick={goBack} title="Go back to previous page">
+                <Icon name="arrowLeft" size={13} /> Back
+              </button>
+              <span className="crumb-sep">/</span>
+              <button className="crumb-link" onClick={() => navigate("home")}>Home</button>
+              <span className="crumb-sep">/</span>
+              <span className="crumb-current">All Certified Cars ({filtered.length})</span>
+            </div>
             <h1>Certified Pre-Owned Inventory</h1>
             <p>Every car includes 140-point inspection check, verified title, and test drive booking</p>
           </div>

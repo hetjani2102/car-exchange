@@ -124,6 +124,24 @@ export default function HomePage() {
       {/* SECTION 1: PRODUCT SEARCH CONSOLE (CLEAN & POWERFUL) */}
       <section className="search-console-hero">
         <div className="sch-inner">
+          {/* High-Impact Hero Headline */}
+          <div className="hero-branding-intro">
+            <div className="hbi-tag">
+              <span className="hbi-dot" /> Verified Gujarat Hub Network (50+ Cities)
+            </div>
+            <h1>Buy & Sell Certified Pre-Owned Cars with Confidence</h1>
+            <p>
+              Experience 140-point technical certification, 7-day money-back guarantee, free doorstep test drives, and 100% refundable token hold.
+            </p>
+            <div className="hbi-trust-badges">
+              <span>✓ 140-Point Rigorous Check</span>
+              <span>✓ 7-Day Money Back</span>
+              <span>✓ ₹999 Refundable Hold</span>
+              <span>✓ 1-Year Engine Warranty</span>
+              <span>✓ Free RC Transfer</span>
+            </div>
+          </div>
+
           <div className="sch-card">
             {/* Console Mode Tabs */}
             <div className="sch-tabs">

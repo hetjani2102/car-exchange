@@ -39,7 +39,7 @@ const INSPECTION_CATEGORIES = [
 ];
 
 export default function DetailPage() {
-  const { selectedCar: car, cars, navigate, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar } = useApp();
+  const { selectedCar: car, cars, navigate, goBack, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar } = useApp();
   const [activePhoto, setActivePhoto] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [testDriveModal, setTestDriveModal] = useState(false);
@@ -117,8 +117,12 @@ export default function DetailPage() {
   return (
     <div className="detail-page page-enter">
       <div className="detail-inner">
-        {/* BREADCRUMB */}
+        {/* BREADCRUMB WITH BACK BUTTON */}
         <div className="breadcrumb">
+          <button className="breadcrumb-back-btn" onClick={goBack} title="Go back to previous page">
+            <Icon name="arrowLeft" size={13} /> Back
+          </button>
+          <span className="bc-divider">|</span>
           <button onClick={() => navigate("home")}>Home</button>
           <Icon name="chevronRight" size={13} />
           <button onClick={() => navigate("browse")}>Inventory</button>

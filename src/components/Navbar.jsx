@@ -5,7 +5,7 @@ import { LOCATIONS, formatPrice } from "../data/cars";
 import "./Navbar.css";
 
 export default function Navbar() {
-  const { page, navigate, user, logout, wishlist, compareCars, setBrowseFilters, cars, selectedCity, setSelectedCity } = useApp();
+  const { page, navigate, goBack, user, logout, wishlist, compareCars, setBrowseFilters, cars, selectedCity, setSelectedCity } = useApp();
   const [userDropdown, setUserDropdown] = useState(false);
   const [cityDropdown, setCityDropdown] = useState(false);
   const [search, setSearch] = useState("");
@@ -122,6 +122,14 @@ export default function Navbar() {
               <span className="plt-sub">Verified Gujarat Auto Hub</span>
             </div>
           </div>
+
+          {/* Persistent Back Button for Sub-pages */}
+          {page !== "home" && page !== "signin" && page !== "register" && (
+            <button className="portal-back-btn" onClick={goBack} title="Go back to previous page">
+              <Icon name="arrowLeft" size={14} />
+              <span>Back</span>
+            </button>
+          )}
 
           {/* Search Box with Live Typeahead Autocomplete */}
           <div className="portal-search-wrap" ref={searchWrapRef}>

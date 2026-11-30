@@ -4,8 +4,31 @@ import { CARS as INITIAL_CARS } from "../data/cars";
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  // Page routing
-  const [page, setPage] = useState("home");
+  // User Authentication (persisted)
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("ce_user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  // Page routing: If not logged in, ask to sign in / login on open; if logged in, go to home!
+  const [page, setPage] = useState(() => {
+    try {
+      const savedUser = localStorage.getItem("ce_user");
+      const hash = window.location.hash.replace("#", "");
+      if (savedUser) {
+        return hash || "home";
+      }
+      // Not authenticated on initial visit -> present login / sign in gateway
+      return hash === "register" ? "register" : "signin";
+    } catch {
+      return "signin";
+    }
+  });
+
   const [prevPage, setPrevPage] = useState(null);
   const [selectedCar, setSelectedCar] = useState(null);
   const [compareCars, setCompareCars] = useState([]);
@@ -32,16 +55,6 @@ export function AppProvider({ children }) {
       console.error("Storage load error:", e);
     }
     return INITIAL_CARS;
-  });
-
-  // User Authentication (persisted)
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("ce_user");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
   });
 
   // Saved Wishlist (persisted)
@@ -109,6 +122,26 @@ export function AppProvider({ children }) {
     localStorage.setItem("ce_reservations", JSON.stringify(reservations));
   }, [reservations]);
 
+  // Browser History synchronization (enables physical/browser Back button and native forward)
+  useEffect(() => {
+    const handlePopState = (e) => {
+      if (e.state && e.state.page) {
+        setPage(e.state.page);
+        if (e.state.carId) {
+          const match = cars.find(c => c.id === e.state.carId);
+          if (match) setSelectedCar(match);
+        }
+      } else {
+        const hash = window.location.hash.replace("#", "");
+        if (hash) setPage(hash);
+        else setPage(user ? "home" : "signin");
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [cars, user]);
+
   const showToast = useCallback((msg, type = "default") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ msg, show: true, type });
@@ -121,17 +154,26 @@ export function AppProvider({ children }) {
       setSelectedCar(data);
     }
     setPage(to);
+
+    try {
+      const stateObj = { page: to, carId: data?.id || (to === "detail" ? selectedCar?.id : null) };
+      window.history.pushState(stateObj, "", `#${to}`);
+    } catch {
+      // ignore in environments with restricted history
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page]);
+  }, [page, selectedCar]);
 
   const goBack = useCallback(() => {
-    if (prevPage) {
-      setPage(prevPage);
-      setPrevPage(null);
+    if (window.history.length > 1 && window.location.hash) {
+      window.history.back();
+    } else if (prevPage && prevPage !== page) {
+      navigate(prevPage);
     } else {
-      navigate("home");
+      navigate(user ? "home" : "signin");
     }
-  }, [prevPage, navigate]);
+  }, [prevPage, page, navigate, user]);
 
   const toggleWishlist = useCallback((e, car) => {
     if (e && e.stopPropagation) e.stopPropagation();
@@ -237,7 +279,7 @@ export function AppProvider({ children }) {
   const logout = useCallback(() => {
     setUser(null);
     showToast("Signed out successfully", "default");
-    navigate("home");
+    navigate("signin");
   }, [navigate, showToast]);
 
   return (
