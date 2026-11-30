@@ -4,46 +4,130 @@ import Icon from "../components/Icon";
 import { formatPrice } from "../data/cars";
 import "./SellPage.css";
 
-const STEPS = ["Vehicle Info", "Specifications", "Pricing & Photo", "Review & Publish"];
+const STEPS = ["Vehicle & RTO", "Specifications", "Pricing & Photo", "Review & Publish"];
 
 const PRESET_CAR_PHOTOS = [
-  { label: "Modern Sedan (White)", url: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Executive Sedan (Silver)", url: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Compact SUV (Silver)", url: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Midsize SUV (Grey)", url: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Sporty Hatchback (Blue)", url: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Luxury Sedan (White)", url: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Rugged Offroad 4x4", url: "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1200&q=80" },
-  { label: "Hot Hatchback (Red)", url: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80" }
+  { label: "Hyundai Creta Turbo (SUV)", url: "/images/cars/creta.jpg" },
+  { label: "Toyota Camry Hybrid (Sedan)", url: "/images/cars/camry.jpg" },
+  { label: "Honda City ZX (Sedan)", url: "/images/cars/city.jpg" },
+  { label: "Maruti Swift ZXi (Hatchback)", url: "/images/cars/swift.jpg" },
+  { label: "Mahindra Thar 4x4 (Off-Road)", url: "/images/cars/thar.jpg" },
+  { label: "Kia Seltos GTX+ (SUV)", url: "/images/cars/seltos.jpg" },
+  { label: "Tata Nexon EV (Electric)", url: "/images/cars/nexon.jpg" },
+  { label: "BMW 3 Series M Sport (Sedan)", url: "/images/cars/bmw3.jpg" },
+  { label: "Volkswagen Polo GT TSI (Hatch)", url: "/images/cars/polo.jpg" },
+  { label: "Skoda Octavia L&K (Sedan)", url: "/images/cars/octavia.jpg" }
 ];
+
+const SAMPLE_RTO_DATABASE = {
+  "GJ-01-BK-2024": {
+    make: "Maruti",
+    model: "Swift ZXi Plus",
+    year: "2023",
+    type: "Hatchback",
+    color: "Metallic Blue",
+    fuel: "Petrol",
+    transmission: "Manual",
+    engine: "1.2L DualJet K-Series",
+    km: "18000",
+    owners: "1",
+    rto: "GJ-01 (Ahmedabad Central)",
+    location: "Ahmedabad",
+    priceLakhs: "7.2",
+    image: "/images/cars/swift.jpg"
+  },
+  "GJ-05-CR-8899": {
+    make: "Hyundai",
+    model: "Creta SX(O) Turbo",
+    year: "2023",
+    type: "SUV",
+    color: "Typhoon Silver",
+    fuel: "Petrol",
+    transmission: "Automatic",
+    engine: "1.5L Turbo GDi",
+    km: "12000",
+    owners: "1",
+    rto: "GJ-05 (Surat)",
+    location: "Surat",
+    priceLakhs: "17.8",
+    image: "/images/cars/creta.jpg"
+  },
+  "GJ-06-TH-4444": {
+    make: "Mahindra",
+    model: "Thar LX 4x4 Hard Top",
+    year: "2022",
+    type: "SUV",
+    color: "Red Rage",
+    fuel: "Diesel",
+    transmission: "Manual",
+    engine: "2.2L mHawk 130",
+    km: "21000",
+    owners: "1",
+    rto: "GJ-06 (Vadodara)",
+    location: "Vadodara",
+    priceLakhs: "14.8",
+    image: "/images/cars/thar.jpg"
+  }
+};
 
 export default function SellPage() {
   const { navigate, user, addListing, showToast } = useApp();
   const [step, setStep] = useState(0);
   const [publishedCar, setPublishedCar] = useState(null);
+  const [regInput, setRegInput] = useState("");
+  const [rtoSearching, setRtoSearching] = useState(false);
+  const [rtoFound, setRtoFound] = useState(false);
 
   const [form, setForm] = useState({
     make: "Hyundai",
-    model: "Verna SX(O) Turbo",
-    year: "2022",
-    type: "Sedan",
-    color: "Polar White",
+    model: "Creta SX(O) Turbo",
+    year: "2023",
+    type: "SUV",
+    color: "Typhoon Silver",
     fuel: "Petrol",
     transmission: "Automatic",
     engine: "1.5L Turbo GDi",
-    km: "24000",
+    km: "18000",
     owners: "1",
     rto: "GJ-01 (Ahmedabad)",
-    priceLakhs: "14.5",
+    priceLakhs: "17.5",
     negotiable: true,
-    image: PRESET_CAR_PHOTOS[0].url,
-    description: "Single-handed driven car, completely company maintained with genuine service history. No accident record, clean interior, all new Michelin tyres.",
+    image: "/images/cars/creta.jpg",
+    description: "Doctor owned, immaculate condition with complete authorized dealer service records. Zero accident history, ceramic coated paint, and active company warranty.",
     sellerName: user?.name || "Direct Owner",
     sellerPhone: user?.phone || "+91 98765 12345",
     location: "Ahmedabad"
   });
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+  const handleRtoLookup = (plateNum) => {
+    const clean = (plateNum || regInput).toUpperCase().trim();
+    if (!clean) return;
+    setRtoSearching(true);
+    setRtoFound(false);
+
+    setTimeout(() => {
+      setRtoSearching(false);
+      const match = SAMPLE_RTO_DATABASE[clean];
+      if (match) {
+        setForm(prev => ({
+          ...prev,
+          ...match
+        }));
+        setRtoFound(true);
+        showToast(`✓ VAHAN RTO record found for ${clean}! Details auto-filled.`, "success");
+      } else {
+        // Fallback realistic RTO parsing
+        const rtoCode = clean.split("-").slice(0, 2).join("-");
+        setForm(prev => ({
+          ...prev,
+          rto: `${rtoCode} (Gujarat Passing)`
+        }));
+        showToast(`RTO series recognized for ${clean}. You can continue below.`, "default");
+      }
+    }, 600);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -61,8 +145,8 @@ export default function SellPage() {
       engine: form.engine || "1.5L Petrol",
       owners: Number(form.owners) || 1,
       rto: form.rto,
-      image: form.image || PRESET_CAR_PHOTOS[0].url,
-      gallery: [form.image || PRESET_CAR_PHOTOS[0].url],
+      image: form.image || "/images/cars/creta.jpg",
+      gallery: [form.image || "/images/cars/creta.jpg"],
       description: form.description,
       location: form.location,
       seller: form.sellerName,
@@ -120,9 +204,9 @@ export default function SellPage() {
     <div className="sell-page page-enter">
       <div className="sell-inner">
         <div className="sell-header">
-          <span className="sell-tag">Direct Seller Portal</span>
+          <span className="sell-tag">Direct Seller Hub</span>
           <h1>Sell Your Car in Gujarat</h1>
-          <p>Zero brokerage, instant buyer inquiries, and paperless RC transfer.</p>
+          <p>Instant online valuation, zero broker fee, and free doorstep physical inspection.</p>
         </div>
 
         {/* PROGRESS STEPPER */}
@@ -144,7 +228,61 @@ export default function SellPage() {
             {/* STEP 0: Vehicle Info */}
             {step === 0 && (
               <div className="step-pane fade-in">
-                <h3>Step 1: Basic Vehicle Details</h3>
+                {/* Instant RTO Plate Lookup Widget */}
+                <div className="rto-lookup-box">
+                  <div className="rlb-head">
+                    <span className="rlb-badge">⚡ Instant Auto-Fill</span>
+                    <h4>Enter Vehicle Registration Number</h4>
+                    <p>Lookup government VAHAN database to instantly fetch model, year, and RTO specs.</p>
+                  </div>
+                  <div className="rlb-input-row">
+                    <div className="rto-plate-input">
+                      <span className="rpi-ind">IND</span>
+                      <input
+                        type="text"
+                        placeholder="GJ-01-BK-2024"
+                        value={regInput}
+                        onChange={e => setRegInput(e.target.value)}
+                        onKeyDown={e => e.key === "Enter" && handleRtoLookup()}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      className="rto-lookup-btn"
+                      onClick={() => handleRtoLookup()}
+                      disabled={rtoSearching}
+                    >
+                      {rtoSearching ? "Verifying..." : "Fetch Car Specs →"}
+                    </button>
+                  </div>
+
+                  {/* Sample Chips */}
+                  <div className="rto-samples">
+                    <span>Try Sample Plates:</span>
+                    {Object.keys(SAMPLE_RTO_DATABASE).map(plate => (
+                      <button
+                        key={plate}
+                        type="button"
+                        className="rto-sample-chip"
+                        onClick={() => {
+                          setRegInput(plate);
+                          handleRtoLookup(plate);
+                        }}
+                      >
+                        {plate} ({SAMPLE_RTO_DATABASE[plate].model})
+                      </button>
+                    ))}
+                  </div>
+
+                  {rtoFound && (
+                    <div className="rto-success-alert fade-in">
+                      <Icon name="check" size={16} />
+                      <span>Verified VAHAN record retrieved! Form fields populated below.</span>
+                    </div>
+                  )}
+                </div>
+
+                <h3 style={{ marginTop: 24, marginBottom: 16 }}>Vehicle Basics</h3>
                 <div className="form-grid">
                   <div className="form-field">
                     <label>Brand / Manufacturer *</label>
@@ -319,7 +457,7 @@ export default function SellPage() {
                 </div>
 
                 <div className="preset-photos-section">
-                  <label className="pps-label">Or choose a professional automotive photograph matching your car:</label>
+                  <label className="pps-label">Or choose an authentic photograph matching your car:</label>
                   <div className="preset-photos-grid">
                     {PRESET_CAR_PHOTOS.map((p, i) => (
                       <div
@@ -431,9 +569,12 @@ export default function SellPage() {
               <div className="car-card">
                 <div className="cc-img-wrap">
                   <img
-                    src={form.image || PRESET_CAR_PHOTOS[0].url}
+                    src={form.image || "/images/cars/creta.jpg"}
                     alt="Preview"
                     className="cc-img"
+                    onError={(e) => {
+                      e.currentTarget.src = "/images/cars/creta.jpg";
+                    }}
                   />
                   <div className="cc-badges-layer">
                     <span className="cc-badge b-new">New Listing</span>
@@ -482,10 +623,10 @@ export default function SellPage() {
                 <Icon name="check" size={14} color="#10B981" /> Free unlimited listing
               </div>
               <div className="sps-perk">
-                <Icon name="check" size={14} color="#10B981" /> Direct buyer calls to your phone
+                <Icon name="check" size={14} color="#10B981" /> Direct buyer inquiries to your phone
               </div>
               <div className="sps-perk">
-                <Icon name="check" size={14} color="#10B981" /> Gujarat RTO transfer support
+                <Icon name="check" size={14} color="#10B981" /> Gujarat RTO transfer assistance
               </div>
             </div>
           </div>

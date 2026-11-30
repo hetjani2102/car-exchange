@@ -1,25 +1,46 @@
-import { useState } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { useApp } from "../context/AppContext";
 import Icon from "./Icon";
-import { LOCATIONS } from "../data/cars";
+import { LOCATIONS, formatPrice } from "../data/cars";
 import "./Navbar.css";
 
 export default function Navbar() {
-  const { page, navigate, user, logout, wishlist, compareCars, setBrowseFilters } = useApp();
+  const { page, navigate, user, logout, wishlist, compareCars, setBrowseFilters, cars, selectedCity, setSelectedCity } = useApp();
   const [userDropdown, setUserDropdown] = useState(false);
   const [cityDropdown, setCityDropdown] = useState(false);
-  const [selectedCity, setSelectedCity] = useState("Ahmedabad");
   const [search, setSearch] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const searchWrapRef = useRef(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (searchWrapRef.current && !searchWrapRef.current.contains(e.target)) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const searchSuggestions = useMemo(() => {
+    if (!search || search.trim().length < 2) return [];
+    const q = search.trim().toLowerCase();
+    return cars.filter(c =>
+      `${c.make} ${c.model} ${c.type} ${c.fuel} ${c.location}`.toLowerCase().includes(q)
+    ).slice(0, 5);
+  }, [cars, search]);
 
   const handleSearch = (e) => {
     e.preventDefault();
+    setShowSuggestions(false);
     setBrowseFilters(prev => ({ ...prev, search }));
     navigate("browse");
   };
 
   const handleCitySelect = (city) => {
-    setSelectedCity(city);
+    if (setSelectedCity) setSelectedCity(city);
     setCityDropdown(false);
     setBrowseFilters(prev => ({ ...prev, location: city }));
     navigate("browse");
@@ -77,7 +98,7 @@ export default function Navbar() {
             </button>
             <span className="tus-sep">|</span>
             <button className="tus-link" onClick={() => navigate("contact")}>
-              RTO RC Transfer Help
+              RTO RC Transfer Desk
             </button>
           </div>
         </div>
@@ -102,21 +123,61 @@ export default function Navbar() {
             </div>
           </div>
 
-          {/* Search Box */}
-          <form className="portal-search-form" onSubmit={handleSearch}>
-            <Icon name="search" size={15} />
-            <input
-              placeholder="Search by make, model (e.g. Creta, City, Thar, Petrol, Automatic)..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button type="button" className="psf-clear" onClick={() => setSearch("")}>
-                <Icon name="x" size={13} />
-              </button>
+          {/* Search Box with Live Typeahead Autocomplete */}
+          <div className="portal-search-wrap" ref={searchWrapRef}>
+            <form className="portal-search-form" onSubmit={handleSearch}>
+              <Icon name="search" size={15} />
+              <input
+                placeholder="Search by make, model (e.g. Creta, City, Thar, Petrol, Automatic)..."
+                value={search}
+                onChange={e => {
+                  setSearch(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+              />
+              {search && (
+                <button type="button" className="psf-clear" onClick={() => setSearch("")}>
+                  <Icon name="x" size={13} />
+                </button>
+              )}
+              <button type="submit" className="psf-submit">Search</button>
+            </form>
+
+            {/* Suggestions Dropdown */}
+            {showSuggestions && searchSuggestions.length > 0 && (
+              <div className="psf-suggestions-menu fade-in">
+                <div className="psf-sug-title">Matching Certified Vehicles</div>
+                {searchSuggestions.map(car => (
+                  <div
+                    key={car.id}
+                    className="psf-sug-item"
+                    onClick={() => {
+                      setShowSuggestions(false);
+                      setSearch("");
+                      navigate("detail", car);
+                    }}
+                  >
+                    <img
+                      src={car.image}
+                      alt={car.model}
+                      className="psf-sug-thumb"
+                      onError={(e) => { e.currentTarget.src = "/images/cars/creta.jpg"; }}
+                    />
+                    <div className="psf-sug-info">
+                      <div className="psf-sug-name">{car.year} {car.make} {car.model}</div>
+                      <div className="psf-sug-meta">
+                        {car.fuel} • {car.transmission} • {car.location} • <strong>{formatPrice(car.price)}</strong>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="psf-sug-view-all" onClick={handleSearch}>
+                  See all matching results for "{search}" →
+                </button>
+              </div>
             )}
-            <button type="submit" className="psf-submit">Search</button>
-          </form>
+          </div>
 
           {/* Primary Nav Links */}
           <div className="portal-nav-links">
@@ -175,7 +236,7 @@ export default function Navbar() {
                     </div>
                     <div className="pum-divider" />
                     <button className="pum-item" onClick={() => navigate("profile")}>
-                      <Icon name="user" size={14} /> My Dashboard & Test Drives
+                      <Icon name="user" size={14} /> My Dashboard & Bookings
                     </button>
                     <button className="pum-item" onClick={() => navigate("wishlist")}>
                       <Icon name="heart" size={14} /> Saved Cars ({wishlist.length})

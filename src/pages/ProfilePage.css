@@ -317,6 +317,24 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.bc-call-btn:hover {
+  background: var(--primary);
+  color: white;
+}
+.bc-call-btn.ghost {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+.bc-call-btn.ghost:hover {
+  background: #ef4444;
+  color: white;
+}
+
+.reservation-card {
+  border-left: 4px solid #059669;
 }
 
 /* MY LISTINGS */

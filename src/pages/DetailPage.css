@@ -713,6 +713,40 @@
   margin-bottom: 20px;
 }
 
+.pac-btn-reserve {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+}
+.pac-btn-reserve:hover {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(5, 150, 105, 0.45);
+}
+.pbr-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+.pbr-sub {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.9;
+}
+
 .pac-btn-primary {
   display: flex;
   align-items: center;
@@ -918,6 +952,179 @@
   color: white;
   border-radius: 10px;
   font-weight: 700;
+}
+
+/* RESERVE MODAL STYLING */
+.reserve-modal-card {
+  max-width: 520px;
+}
+
+.reserve-highlight-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(5, 150, 105, 0.08);
+  border: 1px solid rgba(5, 150, 105, 0.25);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.rhb-badge {
+  background: #059669;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.rhb-text {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.4;
+}
+
+.reserve-car-mini {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+
+.reserve-car-mini img {
+  width: 76px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.rcm-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.rcm-price {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.modal-submit-reserve-btn {
+  margin-top: 8px;
+  padding: 14px;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  color: white;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.modal-submit-reserve-btn:hover {
+  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+  transform: translateY(-1px);
+}
+
+.reserve-receipt-view {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.rrv-check-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #059669;
+  color: white;
+  font-size: 26px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.3);
+}
+
+.reserve-receipt-view h4 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.rrv-code {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.rrv-code strong {
+  color: var(--primary);
+  font-family: monospace;
+  font-size: 16px;
+  background: var(--bg);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.rrv-desc {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.rrv-details-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rrv-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+.rrv-row strong {
+  color: var(--text);
+}
+
+.rrv-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-secondary-btn {
+  padding: 12px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.modal-secondary-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
 }
 
 @media (max-width: 960px) {

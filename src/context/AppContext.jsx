@@ -5,21 +5,31 @@ const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
   // Page routing
-  const [page, setPage] = useState("home"); // Default to home page for genuine marketplace experience
+  const [page, setPage] = useState("home");
   const [prevPage, setPrevPage] = useState(null);
   const [selectedCar, setSelectedCar] = useState(null);
   const [compareCars, setCompareCars] = useState([]);
+  const [selectedCity, setSelectedCity] = useState("Ahmedabad");
 
-  // Marketplace Listings (persisted in localStorage)
+  // Marketplace Listings: Always ensure fresh INITIAL_CARS with local authentic images
   const [cars, setCars] = useState(() => {
     try {
-      const saved = localStorage.getItem("ce_marketplace_cars");
+      // Clear legacy storage keys that had old Unsplash images
+      ["ce_marketplace_cars", "ce_marketplace_cars_v2", "ce_marketplace_cars_v3", "ce_marketplace_cars_v4", "ce_marketplace_cars_v5"].forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+      });
+
+      const saved = localStorage.getItem("ce_marketplace_cars_v6");
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          // Keep user-added custom cars (id > 100) while strictly using fresh INITIAL_CARS for stock inventory
+          const userCars = parsed.filter(c => c.id > 100);
+          return [...INITIAL_CARS, ...userCars];
+        }
       }
     } catch (e) {
-      console.error(e);
+      console.error("Storage load error:", e);
     }
     return INITIAL_CARS;
   });
@@ -54,6 +64,16 @@ export function AppProvider({ children }) {
     }
   });
 
+  // Vehicle Reservations (Refundable ₹999 token hold)
+  const [reservations, setReservations] = useState(() => {
+    try {
+      const saved = localStorage.getItem("ce_reservations");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Quick Search filters transferred across pages
   const [browseFilters, setBrowseFilters] = useState({
     search: "",
@@ -69,7 +89,7 @@ export function AppProvider({ children }) {
 
   // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem("ce_marketplace_cars", JSON.stringify(cars));
+    localStorage.setItem("ce_marketplace_cars_v6", JSON.stringify(cars));
   }, [cars]);
 
   useEffect(() => {
@@ -85,10 +105,14 @@ export function AppProvider({ children }) {
     localStorage.setItem("ce_bookings", JSON.stringify(bookings));
   }, [bookings]);
 
+  useEffect(() => {
+    localStorage.setItem("ce_reservations", JSON.stringify(reservations));
+  }, [reservations]);
+
   const showToast = useCallback((msg, type = "default") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ msg, show: true, type });
-    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 3000);
+    toastTimer.current = setTimeout(() => setToast(t => ({ ...t, show: false })), 3200);
   }, []);
 
   const navigate = useCallback((to, data = null) => {
@@ -145,25 +169,27 @@ export function AppProvider({ children }) {
   const addListing = useCallback((newCar) => {
     const fullCar = {
       id: Date.now(),
-      badge: "New Listing",
+      badge: "Verified Listing",
       verified: true,
-      inspectionScore: 92,
+      inspectionScore: 94,
       posted: "Just now",
       rating: 5.0,
       reviews: 0,
       seller: user?.name ? `${user.name} (Direct Seller)` : "Verified Individual",
       sellerType: "Direct Owner",
       phone: user?.phone || "+91 98980 12345",
+      image: newCar.image || "/images/cars/creta.jpg",
+      gallery: [newCar.image || "/images/cars/creta.jpg"],
       ...newCar
     };
     setCars(prev => [fullCar, ...prev]);
-    showToast("🎉 Listing published to live marketplace!", "success");
+    showToast("🎉 Listing verified and published to live marketplace!", "success");
     return fullCar;
   }, [user, showToast]);
 
   const bookTestDrive = useCallback((car, details) => {
     const newBooking = {
-      id: Date.now(),
+      id: "TD-" + Date.now().toString().slice(-6),
       carId: car.id,
       carName: `${car.year} ${car.make} ${car.model}`,
       carImage: car.image,
@@ -171,14 +197,37 @@ export function AppProvider({ children }) {
       location: car.location,
       date: details.date,
       time: details.time,
+      deliveryType: details.deliveryType || "Doorstep Delivery",
       customerName: details.name || user?.name || "Guest Buyer",
       phone: details.phone || user?.phone || "+91 98000 00000",
       status: "Confirmed",
-      bookedAt: new Date().toLocaleDateString()
+      bookedAt: new Date().toLocaleDateString("en-IN")
     };
     setBookings(prev => [newBooking, ...prev]);
-    showToast(`Test drive confirmed for ${details.date} at ${details.time}!`, "success");
+    showToast(`Test drive scheduled: ${details.date} at ${details.time}!`, "success");
     return newBooking;
+  }, [user, showToast]);
+
+  const reserveCar = useCallback((car, reservationDetails) => {
+    const refCode = "RES-" + Math.floor(100000 + Math.random() * 900000);
+    const newReservation = {
+      id: refCode,
+      carId: car.id,
+      carName: `${car.year} ${car.make} ${car.model}`,
+      carImage: car.image,
+      price: car.price,
+      tokenAmount: 999,
+      buyerName: reservationDetails.name || user?.name || "Customer",
+      buyerPhone: reservationDetails.phone || user?.phone || "+91 98000 00000",
+      paymentMethod: reservationDetails.paymentMethod || "UPI / Instant NetBanking",
+      status: "Active Hold (48 Hours)",
+      guarantee: "100% Refundable Guarantee",
+      validTill: new Date(Date.now() + 48 * 3600 * 1000).toLocaleString("en-IN"),
+      reservedAt: new Date().toLocaleString("en-IN")
+    };
+    setReservations(prev => [newReservation, ...prev]);
+    showToast(`Vehicle reserved! Token Ref #${refCode} (100% Refundable)`, "success");
+    return newReservation;
   }, [user, showToast]);
 
   const login = useCallback((userData) => {
@@ -211,6 +260,10 @@ export function AppProvider({ children }) {
         setCompareCars,
         bookings,
         bookTestDrive,
+        reservations,
+        reserveCar,
+        selectedCity,
+        setSelectedCity,
         browseFilters,
         setBrowseFilters,
         toast,

@@ -13,12 +13,9 @@ export const CARS = [
     seats: 5,
     engine: "2.5L Dynamic Force Hybrid",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/camry.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/camry.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -49,11 +46,9 @@ export const CARS = [
     seats: 5,
     engine: "1.5L i-VTEC DOHC",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/city.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/city.jpg"
     ],
     badge: "Hot Deal",
     verified: true,
@@ -84,11 +79,9 @@ export const CARS = [
     seats: 5,
     engine: "1.5L Turbo GDi",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/creta.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/creta.jpg"
     ],
     badge: "Certified",
     verified: true,
@@ -119,10 +112,9 @@ export const CARS = [
     seats: 5,
     engine: "1.2L DualJet K-Series",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/swift.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/swift.jpg"
     ],
     badge: "Budget Pick",
     verified: true,
@@ -153,10 +145,9 @@ export const CARS = [
     seats: 5,
     engine: "1.5L CRDi VGT",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/seltos.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/seltos.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -183,14 +174,13 @@ export const CARS = [
     fuel: "Electric",
     transmission: "Automatic",
     type: "SUV",
-    color: "Flame Red",
+    color: "Intense Teal Blue",
     seats: 5,
     engine: "40.5 kWh High Energy Battery",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/nexon.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/nexon.jpg"
     ],
     badge: "EV",
     verified: true,
@@ -221,9 +211,9 @@ export const CARS = [
     seats: 5,
     engine: "1.5L Turbocharged Petrol",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/hector.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/hector.jpg"
     ],
     badge: "Popular",
     verified: true,
@@ -254,9 +244,9 @@ export const CARS = [
     seats: 5,
     engine: "1.5L TDCi Diesel",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/ecosport.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/ecosport.jpg"
     ],
     badge: "Verified",
     verified: true,
@@ -287,11 +277,9 @@ export const CARS = [
     seats: 5,
     engine: "2.0L TwinPower Turbo 258hp",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/bmw3.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/bmw3.jpg"
     ],
     badge: "Luxury",
     verified: true,
@@ -318,14 +306,13 @@ export const CARS = [
     fuel: "Diesel",
     transmission: "Manual",
     type: "SUV",
-    color: "Rocky Beige",
+    color: "Red Rage",
     seats: 4,
     engine: "2.2L mHawk 130 Diesel",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/thar.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1533106497176-45ae19e68ba2?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1532581140115-3e355d1ed1de?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/thar.jpg"
     ],
     badge: "Hot Deal",
     verified: true,
@@ -333,7 +320,7 @@ export const CARS = [
     mileage: "15.2 kmpl",
     rto: "GJ-03 (Rajkot)",
     insurance: "Valid till Jan 2027",
-    description: "Uncompromised off-road beast. Factory hardtop, mechanical locking differential, shift-on-fly 4WD transfer case, touchscreen with adventure telemetry. Spotless underbody with zero rust.",
+    description: "Adventure-ready Thar LX with convertible hard top, mechanical locking differential, shift-on-fly 4WD transfer case, touchscreen with adventure telemetry. Spotless underbody with zero rust.",
     location: "Rajkot",
     posted: "2 days ago",
     seller: "Offroad Kings Gujarat",
@@ -356,9 +343,9 @@ export const CARS = [
     seats: 5,
     engine: "1.0L TSI Turbo Direct Injection",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/polo.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/polo.jpg"
     ],
     badge: "Enthusiast",
     verified: true,
@@ -389,9 +376,9 @@ export const CARS = [
     seats: 5,
     engine: "2.0L TSI 190hp 7-Speed DSG",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/octavia.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/octavia.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -411,28 +398,28 @@ export const CARS = [
   {
     id: 13,
     make: "Renault",
-    model: "Duster RXZ 1.5 AWD",
-    year: 2019,
+    model: "Duster RXZ 1.3 Turbo",
+    year: 2020,
     price: 720000,
     km: 58000,
-    fuel: "Diesel",
+    fuel: "Petrol",
     transmission: "Manual",
     type: "SUV",
     color: "Sandstorm Brown",
     seats: 5,
-    engine: "1.5L dCi 110hp All-Wheel Drive",
-    owners: 2,
-    image: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80",
+    engine: "1.3L Turbo 156hp Petrol",
+    owners: 1,
+    image: "/images/cars/duster.png",
     gallery: [
-      "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/duster.png"
     ],
-    badge: "Value AWD",
+    badge: "Value SUV",
     verified: true,
     inspectionScore: 89,
-    mileage: "19.7 kmpl",
+    mileage: "16.5 kmpl",
     rto: "GJ-23 (Anand)",
     insurance: "Valid till June 2026",
-    description: "Rare all-wheel drive Renault Duster with multi-link independent rear suspension. Glides over rough roads like a magic carpet. New all-terrain tyres and fresh battery.",
+    description: "Punchy 156hp turbo petrol Duster. Supreme ride comfort over potholes and rough roads. New Michelin all-terrain tyres, clean interior, and ice-cold AC.",
     location: "Anand",
     posted: "1 week ago",
     seller: "Highway Motors",
@@ -445,7 +432,7 @@ export const CARS = [
     id: 14,
     make: "Jeep",
     model: "Compass Limited Plus 4x4",
-    year: 2021,
+    year: 2022,
     price: 2100000,
     km: 30000,
     fuel: "Diesel",
@@ -455,9 +442,9 @@ export const CARS = [
     seats: 5,
     engine: "2.0L Multijet II 170hp",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1532581140115-3e355d1ed1de?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/compass.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1532581140115-3e355d1ed1de?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/compass.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -465,7 +452,7 @@ export const CARS = [
     mileage: "15.3 kmpl",
     rto: "GJ-01 (Ahmedabad)",
     insurance: "Valid till Dec 2026",
-    description: "True American heritage 4x4 with Selec-Terrain drive modes. Dual-pane panoramic sunroof, 8.4-inch Uconnect touchscreen, Ski Grey leather upholstery, 8-way powered driver seat with memory.",
+    description: "True American heritage 4x4 with Selec-Terrain drive modes. Dual-pane panoramic sunroof, 10.1-inch Uconnect touchscreen, Ski Grey leather upholstery, 8-way powered driver seat with memory.",
     location: "Ahmedabad",
     posted: "4 days ago",
     seller: "American Auto Hub",
@@ -488,9 +475,9 @@ export const CARS = [
     seats: 5,
     engine: "1.0L HRA0 Turbo CVT",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/magnite.png",
     gallery: [
-      "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/magnite.png"
     ],
     badge: "Low KM",
     verified: true,
@@ -521,10 +508,9 @@ export const CARS = [
     seats: 5,
     engine: "2.0L OM654 Turbo Diesel 194hp",
     owners: 1,
-    image: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80",
+    image: "/images/cars/mercedes_c.jpg",
     gallery: [
-      "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80"
+      "/images/cars/mercedes_c.jpg"
     ],
     badge: "Luxury",
     verified: true,
@@ -564,43 +550,12 @@ export const formatPrice = (p) => {
 };
 
 export const formatEMI = (price) => {
-  // Approximate standard 8.5% interest, 5 year loan on 80% car value
   const loan = price * 0.8;
   const r = 0.085 / 12;
   const n = 60;
   const emi = (loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
   return `₹${Math.round(emi).toLocaleString("en-IN")}/mo`;
 };
-
-export const TESTIMONIALS = [
-  {
-    name: "Arjun Patel",
-    city: "Ahmedabad",
-    role: "IT Director & Car Enthusiast",
-    text: "Found a certified BMW 3 Series in 2 days. The inspection report and transparent service records made me 100% confident. No middlemen, no hidden commissions!",
-    avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-    rating: 5,
-    carPurchased: "BMW 330i M Sport"
-  },
-  {
-    name: "Priya Shah",
-    city: "Surat",
-    role: "Architect",
-    text: "Sold my Honda City within 72 hours. CarExchange handled buyer inquiries and verified RC paperwork. Best used-car experience in Gujarat hands down.",
-    avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=200&q=80",
-    rating: 5,
-    carPurchased: "Honda City ZX"
-  },
-  {
-    name: "Rohan Mehta",
-    city: "Vadodara",
-    role: "Chartered Accountant",
-    text: "The 140-point inspection check isn't marketing fluff — they genuinely checked every gasket, tyre depth, and chassis point. Got my Creta at fair market price.",
-    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
-    rating: 5,
-    carPurchased: "Hyundai Creta SX(O)"
-  }
-];
 
 export const BRANDS = [
   { name: "Toyota", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Toyota.svg", count: "140+ cars" },

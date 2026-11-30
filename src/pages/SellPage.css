@@ -136,6 +136,144 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* RTO LOOKUP STYLING */
+.rto-lookup-box {
+  background: var(--bg);
+  border: 1.5px dashed rgba(37, 99, 235, 0.35);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.rlb-head {
+  margin-bottom: 14px;
+}
+
+.rlb-badge {
+  display: inline-block;
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.rlb-head h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.rlb-head p {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rlb-input-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Indian HSRP License Plate Styling */
+.rto-plate-input {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 2px solid #1e293b;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  flex: 1;
+  min-width: 240px;
+}
+
+.rpi-ind {
+  background: #1e3a8a;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  padding: 10px 8px;
+  border-right: 1.5px solid #1e293b;
+  user-select: none;
+}
+
+.rto-plate-input input {
+  border: none !important;
+  background: transparent !important;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a !important;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 8px 12px !important;
+  box-shadow: none !important;
+  width: 100%;
+}
+
+.rto-lookup-btn {
+  padding: 11px 18px;
+  background: var(--primary);
+  color: white;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 10px var(--primary-glow);
+  transition: all 0.2s;
+}
+.rto-lookup-btn:hover {
+  background: var(--primary-hover);
+}
+
+.rto-samples {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rto-sample-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.rto-sample-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.rto-success-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(5, 150, 105, 0.1);
+  border: 1px solid rgba(5, 150, 105, 0.3);
+  color: #059669;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: 12px;
+}
+
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

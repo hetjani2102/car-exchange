@@ -39,11 +39,13 @@ const INSPECTION_CATEGORIES = [
 ];
 
 export default function DetailPage() {
-  const { selectedCar: car, cars, navigate, toggleWishlist, wishlist, showToast, bookTestDrive } = useApp();
+  const { selectedCar: car, cars, navigate, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar } = useApp();
   const [activePhoto, setActivePhoto] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [testDriveModal, setTestDriveModal] = useState(false);
   const [contactModal, setContactModal] = useState(false);
+  const [reserveModal, setReserveModal] = useState(false);
+  const [reserveReceipt, setReserveReceipt] = useState(null);
 
   // EMI Calculator states
   const [downPaymentPct, setDownPaymentPct] = useState(20);
@@ -54,8 +56,16 @@ export default function DetailPage() {
   const [tdForm, setTdForm] = useState({
     date: new Date(Date.now() + 86400000).toISOString().split("T")[0],
     time: "11:00 AM",
+    deliveryType: "Doorstep Delivery (Home / Office)",
     name: "",
     phone: ""
+  });
+
+  // Reservation form
+  const [resForm, setResForm] = useState({
+    name: "",
+    phone: "",
+    paymentMethod: "UPI (Google Pay / PhonePe / Paytm)"
   });
 
   if (!car) {
@@ -83,6 +93,16 @@ export default function DetailPage() {
     }
     bookTestDrive(car, tdForm);
     setTestDriveModal(false);
+  };
+
+  const handleReserveSubmit = (e) => {
+    e.preventDefault();
+    if (!resForm.name || !resForm.phone) {
+      showToast("Please enter your name and phone number for reservation", "warn");
+      return;
+    }
+    const receipt = reserveCar(car, resForm);
+    setReserveReceipt(receipt);
   };
 
   const handleShare = () => {
@@ -116,11 +136,14 @@ export default function DetailPage() {
                   src={gallery[activePhoto] || car.image}
                   alt={`${car.make} ${car.model}`}
                   className="dg-hero-img"
+                  onError={(e) => {
+                    e.currentTarget.src = "/images/cars/creta.jpg";
+                  }}
                 />
                 <div className="dg-badges">
                   {car.badge && <span className="dg-badge featured">{car.badge}</span>}
                   <span className="dg-badge verified">
-                    <Icon name="shield" size={12} /> 140-Point Certified
+                    <Icon name="shield" size={12} /> 140-Point Certified Pass
                   </span>
                 </div>
                 <div className="dg-actions">
@@ -146,7 +169,13 @@ export default function DetailPage() {
                       className={`dg-thumb ${activePhoto === i ? "active" : ""}`}
                       onClick={() => setActivePhoto(i)}
                     >
-                      <img src={img} alt={`Angle ${i + 1}`} />
+                      <img
+                        src={img}
+                        alt={`Angle ${i + 1}`}
+                        onError={(e) => {
+                          e.currentTarget.src = "/images/cars/creta.jpg";
+                        }}
+                      />
                     </button>
                   ))}
                 </div>
@@ -236,16 +265,16 @@ export default function DetailPage() {
                     <div className="dcp-title">Guaranteed with this purchase:</div>
                     <div className="dcp-grid">
                       <div className="dcp-item">
-                        <Icon name="check" size={16} /> 7-Day Money Back Trial
+                        <Icon name="check" size={16} /> 7-Day Money Back Trial (100% Refundable)
                       </div>
                       <div className="dcp-item">
-                        <Icon name="check" size={16} /> Free RC Transfer & Paperwork
+                        <Icon name="check" size={16} /> Free RC Transfer & Legal Paperwork Included
                       </div>
                       <div className="dcp-item">
-                        <Icon name="check" size={16} /> 6-Month Engine & Gearbox Warranty
+                        <Icon name="check" size={16} /> 12-Month Comprehensive Engine & Gearbox Warranty
                       </div>
                       <div className="dcp-item">
-                        <Icon name="check" size={16} /> Zero Commission / Direct Deal
+                        <Icon name="check" size={16} /> Zero Commission / Direct Deal Transparent Pricing
                       </div>
                     </div>
                   </div>
@@ -443,24 +472,39 @@ export default function DetailPage() {
                 <span className="pac-chip"><Icon name="user" size={12} /> {car.owners === 1 ? "1st Owner" : `${car.owners} Owners`}</span>
               </div>
 
+              {/* COMMERCIAL CTAs */}
               <div className="pac-cta-buttons">
-                <button className="pac-btn-primary" onClick={() => setTestDriveModal(true)}>
-                  <Icon name="calendar" size={16} /> Book Free Test Drive
+                {/* RESERVE TOKEN BUTTON (Crucial commercial feature) */}
+                <button className="pac-btn-reserve" onClick={() => setReserveModal(true)}>
+                  <div className="pbr-main">
+                    <Icon name="shield" size={16} /> Reserve for ₹999
+                  </div>
+                  <div className="pbr-sub">Holds Car for 48 Hrs (100% Refundable)</div>
                 </button>
+
+                {/* TEST DRIVE BUTTON */}
+                <button className="pac-btn-primary" onClick={() => setTestDriveModal(true)}>
+                  <Icon name="calendar" size={16} /> Book Free Doorstep Test Drive
+                </button>
+
+                {/* CONTACT SELLER */}
                 <button className="pac-btn-secondary" onClick={() => setContactModal(true)}>
-                  <Icon name="phone" size={16} /> Contact Seller Directly
+                  <Icon name="phone" size={16} /> Contact Verified Hub / Seller
                 </button>
               </div>
 
               <div className="pac-guarantees">
                 <div className="pac-g-item">
-                  <Icon name="check" size={14} color="#10B981" /> Free Doorstep Test Drive Available
+                  <Icon name="check" size={14} color="#10B981" /> <strong>Free Doorstep Test Drive</strong> in {car.location}
                 </div>
                 <div className="pac-g-item">
-                  <Icon name="check" size={14} color="#10B981" /> 140-Point Inspection Passed
+                  <Icon name="check" size={14} color="#10B981" /> <strong>140-Point Technical Certification</strong>
                 </div>
                 <div className="pac-g-item">
-                  <Icon name="check" size={14} color="#10B981" /> Zero Commission / No Hidden Cost
+                  <Icon name="check" size={14} color="#10B981" /> <strong>7-Day Money Back Guarantee</strong>
+                </div>
+                <div className="pac-g-item">
+                  <Icon name="check" size={14} color="#10B981" /> <strong>Free RC Transfer & Paperwork</strong>
                 </div>
               </div>
             </div>
@@ -488,6 +532,130 @@ export default function DetailPage() {
         )}
       </div>
 
+      {/* RESERVE CAR MODAL (₹999 Refundable Token) */}
+      {reserveModal && (
+        <div className="modal-overlay fade-in" onClick={() => { if (!reserveReceipt) setReserveModal(false); }}>
+          <div className="modal-card reserve-modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>{reserveReceipt ? "Vehicle Reservation Confirmed" : "Hold This Car with ₹999"}</h3>
+              <button className="modal-close" onClick={() => { setReserveModal(false); setReserveReceipt(null); }}>
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+
+            {!reserveReceipt ? (
+              <>
+                <p className="modal-subtitle">
+                  Lock <strong>{car.year} {car.make} {car.model}</strong> for 48 hours so no other buyer can purchase it while you arrange loan or test drive.
+                </p>
+
+                <div className="reserve-highlight-banner">
+                  <div className="rhb-badge">100% Refundable</div>
+                  <div className="rhb-text">
+                    Cancel anytime within 48 hours for an instant, zero-penalty refund directly to your account.
+                  </div>
+                </div>
+
+                <div className="reserve-car-mini">
+                  <img src={car.image} alt={car.model} />
+                  <div>
+                    <div className="rcm-title">{car.year} {car.make} {car.model}</div>
+                    <div className="rcm-price">{formatPrice(car.price)} • {car.location} Hub</div>
+                  </div>
+                </div>
+
+                <form onSubmit={handleReserveSubmit} className="modal-form">
+                  <div className="modal-field">
+                    <label>Your Full Name *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Rahul Patel"
+                      required
+                      value={resForm.name}
+                      onChange={e => setResForm(f => ({ ...f, name: e.target.value }))}
+                    />
+                  </div>
+
+                  <div className="modal-field">
+                    <label>Mobile Number (For Holding OTP & WhatsApp Receipt) *</label>
+                    <input
+                      type="tel"
+                      placeholder="+91 98765 00000"
+                      required
+                      value={resForm.phone}
+                      onChange={e => setResForm(f => ({ ...f, phone: e.target.value }))}
+                    />
+                  </div>
+
+                  <div className="modal-field">
+                    <label>Select Payment Method (₹999 Refundable Deposit)</label>
+                    <select
+                      value={resForm.paymentMethod}
+                      onChange={e => setResForm(f => ({ ...f, paymentMethod: e.target.value }))}
+                    >
+                      <option value="UPI (Google Pay / PhonePe / Paytm)">UPI (Instant GPay / PhonePe / Paytm)</option>
+                      <option value="Credit / Debit Card">Credit / Debit Card (Visa, MasterCard, RuPay)</option>
+                      <option value="NetBanking">NetBanking (HDFC, ICICI, SBI, Axis)</option>
+                    </select>
+                  </div>
+
+                  <button type="submit" className="modal-submit-reserve-btn">
+                    Pay ₹999 & Lock Car for 48 Hours →
+                  </button>
+                </form>
+              </>
+            ) : (
+              <div className="reserve-receipt-view fade-in">
+                <div className="rrv-check-icon">✓</div>
+                <h4>Reservation Active!</h4>
+                <div className="rrv-code">Hold Token: <strong>{reserveReceipt.id}</strong></div>
+                <p className="rrv-desc">
+                  This <strong>{reserveReceipt.carName}</strong> is exclusively reserved for <strong>{reserveReceipt.buyerName}</strong> for 48 hours.
+                </p>
+
+                <div className="rrv-details-box">
+                  <div className="rrv-row">
+                    <span>Deposit Paid:</span>
+                    <strong>₹{reserveReceipt.tokenAmount} (100% Refundable)</strong>
+                  </div>
+                  <div className="rrv-row">
+                    <span>Payment Mode:</span>
+                    <span>{reserveReceipt.paymentMethod}</span>
+                  </div>
+                  <div className="rrv-row">
+                    <span>Hold Valid Till:</span>
+                    <strong>{reserveReceipt.validTill}</strong>
+                  </div>
+                </div>
+
+                <div className="rrv-actions">
+                  <button
+                    className="modal-submit-btn"
+                    onClick={() => {
+                      setReserveModal(false);
+                      setReserveReceipt(null);
+                      showToast("Reservation saved in your account dashboard!", "success");
+                    }}
+                  >
+                    Done & View Car Details
+                  </button>
+                  <button
+                    className="modal-secondary-btn"
+                    onClick={() => {
+                      setReserveModal(false);
+                      setReserveReceipt(null);
+                      setTestDriveModal(true);
+                    }}
+                  >
+                    Now Schedule Doorstep Test Drive →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* TEST DRIVE BOOKING MODAL */}
       {testDriveModal && (
         <div className="modal-overlay fade-in" onClick={() => setTestDriveModal(false)}>
@@ -498,9 +666,20 @@ export default function DetailPage() {
                 <Icon name="x" size={16} />
               </button>
             </div>
-            <p className="modal-subtitle">Experience {car.year} {car.make} {car.model} at your doorstep or our {car.location} center.</p>
+            <p className="modal-subtitle">Experience {car.year} {car.make} {car.model} with our certified driver.</p>
 
             <form onSubmit={handleBookTestDrive} className="modal-form">
+              <div className="modal-field">
+                <label>Where would you like the test drive?</label>
+                <select
+                  value={tdForm.deliveryType}
+                  onChange={e => setTdForm(f => ({ ...f, deliveryType: e.target.value }))}
+                >
+                  <option value="Doorstep Delivery (Home / Office)">Bring to My Home or Office (Free Doorstep)</option>
+                  <option value={`Visit ${car.location} Hub Center`}>I will visit {car.location} Inspection Hub</option>
+                </select>
+              </div>
+
               <div className="modal-field">
                 <label>Select Preferred Date *</label>
                 <input
@@ -547,7 +726,7 @@ export default function DetailPage() {
               </div>
 
               <button type="submit" className="modal-submit-btn">
-                Confirm Test Drive Booking →
+                Confirm Free Test Drive Booking →
               </button>
             </form>
           </div>
@@ -569,7 +748,7 @@ export default function DetailPage() {
               <div className="scc-icon">📞</div>
               <h4>{car.seller}</h4>
               <p className="scc-phone">{car.phone}</p>
-              <span className="scc-verified"><Icon name="shield" size={12} /> Verified Gujarati Seller</span>
+              <span className="scc-verified"><Icon name="shield" size={12} /> Verified Gujarat Hub Seller</span>
 
               <div className="scc-btns">
                 <a href={`tel:${car.phone}`} className="scc-call-btn" onClick={() => showToast(`Calling ${car.phone}...`, "success")}>
