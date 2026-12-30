@@ -13,7 +13,9 @@ const TIME_SLOTS = ["10:00 AM", "11:30 AM", "02:00 PM", "04:30 PM", "06:00 PM"];
 export default function ProfilePage() {
   const {
     user,
+    isDemo,
     logout,
+    exitDemoToAuth,
     navigate,
     goBack,
     cars,
@@ -58,6 +60,43 @@ export default function ProfilePage() {
   if (!user) {
     navigate("signin");
     return null;
+  }
+
+  if (isDemo) {
+    return (
+      <div className="ah-profile-page page-enter">
+        <div className="ahp-top-strip">
+          <div className="ahp-strip-inner">
+            <button className="ahp-back-btn" onClick={goBack}>
+              <Icon name="arrowLeft" size={15} /> Back
+            </button>
+            <span className="ahp-breadcrumb">
+              <Icon name="lock" size={13} color="#38bdf8" /> View-Only Demo Session
+            </span>
+          </div>
+        </div>
+        <div className="ahp-container">
+          <div className="ahp-empty" style={{ background: "#ffffff", borderStyle: "solid", borderColor: "#e6e8ec" }}>
+            <div className="ahp-empty-icon"><Icon name="lock" size={26} /></div>
+            <h3>Demo Mode (View-Only Access)</h3>
+            <p>
+              Bookings, ₹999 vehicle holds, saved wishlist, car listings, and loan applications are only available to signed-in members. Create a free account to unlock full marketplace access.
+            </p>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+              <button className="ahp-btn primary" onClick={() => exitDemoToAuth("register")}>
+                Create Free Account →
+              </button>
+              <button className="ahp-btn secondary" onClick={() => exitDemoToAuth("signin")}>
+                Sign In with Email
+              </button>
+              <button className="ahp-btn secondary" onClick={() => navigate("browse")}>
+                Browse Cars
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const emailKey = user.email?.toLowerCase();

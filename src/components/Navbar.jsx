@@ -5,7 +5,7 @@ import { LOCATIONS } from "../data/cars";
 import "./Navbar.css";
 
 export default function Navbar() {
-  const { page, navigate, user, logout, wishlist, compareCars, setBrowseFilters, selectedCity, setSelectedCity } = useApp();
+  const { page, navigate, user, isDemo, logout, exitDemoToAuth, wishlist, compareCars, setBrowseFilters, selectedCity, setSelectedCity } = useApp();
   const [userDropdown, setUserDropdown] = useState(false);
   const [cityDropdown, setCityDropdown] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -107,8 +107,8 @@ export default function Navbar() {
           {user ? (
             <div className="ah-user-wrap" ref={userRef}>
               <button className="ah-user-pill" onClick={() => setUserDropdown(o => !o)}>
-                <span className="ah-user-avatar">{getInitials(user.name)}</span>
-                <span className="ah-user-name">{user.name.split(" ")[0]}</span>
+                <span className="ah-user-avatar">{isDemo ? "DM" : getInitials(user.name)}</span>
+                <span className="ah-user-name">{isDemo ? "Demo Mode" : user.name.split(" ")[0]}</span>
                 <Icon name="chevronDown" size={12} />
               </button>
 
@@ -116,22 +116,39 @@ export default function Navbar() {
                 <div className="ah-dropdown-menu right" onClick={() => setUserDropdown(false)}>
                   <div className="ah-dm-user-head">
                     <strong>{user.name}</strong>
-                    <span>{user.email}</span>
+                    <span>{isDemo ? "View-Only Preview Session" : user.email}</span>
                   </div>
                   <div className="ah-dm-sep" />
-                  <button className="ah-dm-item" onClick={() => navigate("profile")}>
-                    <Icon name="user" size={14} /> My Dashboard & Bookings
-                  </button>
-                  <button className="ah-dm-item" onClick={() => navigate("wishlist")}>
-                    <Icon name="heart" size={14} /> Saved Cars ({wishlist.length})
-                  </button>
-                  <button className="ah-dm-item" onClick={() => navigate("sell")}>
-                    <Icon name="plus" size={14} /> List a Car
-                  </button>
-                  <div className="ah-dm-sep" />
-                  <button className="ah-dm-item danger" onClick={logout}>
-                    <Icon name="logout" size={14} /> Sign Out
-                  </button>
+                  {isDemo ? (
+                    <>
+                      <button className="ah-dm-item" onClick={() => exitDemoToAuth("register")}>
+                        <Icon name="user" size={14} /> Create Free Account
+                      </button>
+                      <button className="ah-dm-item" onClick={() => exitDemoToAuth("signin")}>
+                        <Icon name="lock" size={14} /> Sign In with Email
+                      </button>
+                      <div className="ah-dm-sep" />
+                      <button className="ah-dm-item danger" onClick={logout}>
+                        <Icon name="logout" size={14} /> Exit Demo Mode
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button className="ah-dm-item" onClick={() => navigate("profile")}>
+                        <Icon name="user" size={14} /> My Dashboard & Bookings
+                      </button>
+                      <button className="ah-dm-item" onClick={() => navigate("wishlist")}>
+                        <Icon name="heart" size={14} /> Saved Cars ({wishlist.length})
+                      </button>
+                      <button className="ah-dm-item" onClick={() => navigate("sell")}>
+                        <Icon name="plus" size={14} /> List a Car
+                      </button>
+                      <div className="ah-dm-sep" />
+                      <button className="ah-dm-item danger" onClick={logout}>
+                        <Icon name="logout" size={14} /> Sign Out
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -162,7 +179,11 @@ export default function Navbar() {
           <button onClick={() => { setMobileMenu(false); navigate("wishlist"); }}>Saved Cars ({wishlist.length})</button>
           <button onClick={() => { setMobileMenu(false); navigate("about"); }}>140-Point Inspection</button>
           <button onClick={() => { setMobileMenu(false); navigate("contact"); }}>Hub Support</button>
-          {user ? (
+          {isDemo ? (
+            <button className="ah-mob-signin" onClick={() => { setMobileMenu(false); exitDemoToAuth("register"); }}>
+              Create Free Account / Sign In
+            </button>
+          ) : user ? (
             <button onClick={() => { setMobileMenu(false); navigate("profile"); }}>My Dashboard ({user.name.split(" ")[0]})</button>
           ) : (
             <button className="ah-mob-signin" onClick={() => { setMobileMenu(false); navigate("signin"); }}>Sign In</button>

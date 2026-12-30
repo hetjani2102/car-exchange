@@ -72,7 +72,7 @@ const SAMPLE_RTO_DATABASE = {
 };
 
 export default function SellPage() {
-  const { navigate, user, addListing, showToast, goBack } = useApp();
+  const { navigate, user, isDemo, exitDemoToAuth, addListing, showToast, goBack } = useApp();
   const [step, setStep] = useState(0);
   const [publishedCar, setPublishedCar] = useState(null);
   const [regInput, setRegInput] = useState("");
@@ -108,6 +108,47 @@ export default function SellPage() {
     setForm(f => ({ ...f, [k]: v }));
     setErrors(e => ({ ...e, [k]: "" }));
   };
+
+  if (isDemo) {
+    return (
+      <div className="sell-page page-enter" style={{ padding: "56px 24px", minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ maxWidth: 520, width: "100%", background: "#ffffff", border: "1px solid #e6e8ec", borderRadius: 20, padding: "36px 28px", textAlign: "center", boxShadow: "0 12px 32px rgba(15, 23, 42, 0.06)" }}>
+          <div style={{ width: 56, height: 56, borderRadius: 16, background: "#eff6ff", color: "#2563eb", display: "inline-flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+            <Icon name="lock" size={26} />
+          </div>
+          <h2 style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 800, color: "#11141a", margin: "0 0 8px" }}>
+            Verified Account Required to Sell Cars
+          </h2>
+          <p style={{ fontSize: 14, color: "#475569", lineHeight: 1.6, margin: "0 0 22px" }}>
+            You are currently in <strong>View-Only Demo Mode</strong>. You can browse cars, inspect reports, and compare vehicles, while listing cars requires a registered seller account.
+          </p>
+          <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() => exitDemoToAuth("register")}
+              style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 10, padding: "11px 18px", fontSize: 13.5, fontWeight: 700, cursor: "pointer" }}
+            >
+              Create Free Account →
+            </button>
+            <button
+              type="button"
+              onClick={() => exitDemoToAuth("signin")}
+              style={{ background: "#f8fafc", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: 10, padding: "11px 18px", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("browse")}
+              style={{ background: "transparent", color: "#64748b", border: "1px solid #e2e8f0", borderRadius: 10, padding: "11px 16px", fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}
+            >
+              Back to Browse
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Compress uploaded photo via canvas so it stores cleanly in localStorage
   const compressImageFile = (file) => {

@@ -4,18 +4,45 @@ import Icon from "../components/Icon";
 import "./WishlistPage.css";
 
 export default function WishlistPage() {
-  const { wishlist, navigate, goBack, user, login, showToast } = useApp();
+  const { wishlist, navigate, goBack, user, isDemo, exitDemoToAuth, login, showToast } = useApp();
 
   const handleQuickDemo = () => {
     login({
-      name: "Demo Buyer",
+      name: "Demo Preview",
       email: "demo@carexchange.in",
-      phone: "+91 98765 00000",
+      phone: "",
       city: "Ahmedabad",
-      joined: "March 2025"
+      joined: "Demo Session",
+      role: "View-Only Demo Mode",
+      isDemo: true
     });
-    showToast("Signed in as Demo Buyer!", "success");
+    showToast("Entered View-Only Demo Mode!", "default");
   };
+
+  if (isDemo) {
+    return (
+      <div className="wishlist-gate page-enter">
+        <div className="wg-card">
+          <div className="wg-icon">
+            <Icon name="lock" size={36} color="#2563eb" />
+          </div>
+          <h2>Saved Garage Locked in Demo Mode</h2>
+          <p>Shortlisting and saving cars requires a registered CarExchange account. In Demo Mode, you can freely browse and compare cars.</p>
+          <div className="wg-btns">
+            <button className="wg-btn" onClick={() => exitDemoToAuth("register")}>
+              Create Free Account →
+            </button>
+            <button className="wg-demo-btn" onClick={() => navigate("browse")}>
+              Back to Browse Cars
+            </button>
+          </div>
+          <button className="wg-link" onClick={() => exitDemoToAuth("signin")}>
+            Already have an account? Sign In →
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!user) {
     return (

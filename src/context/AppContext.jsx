@@ -173,22 +173,23 @@ export function AppProvider({ children }) {
   // Browser History synchronization
   useEffect(() => {
     const handlePopState = (e) => {
-      if (e.state && e.state.page) {
-        setPage(e.state.page);
-        if (e.state.carId) {
-          const match = cars.find(c => c.id === e.state.carId);
-          if (match) setSelectedCar(match);
-        }
-      } else {
-        const hash = window.location.hash.replace("#", "");
-        if (hash) setPage(hash);
-        else setPage(user ? "home" : "signin");
+      const target = e.state?.page || window.location.hash.replace("#", "") || (user ? "home" : "signin");
+      if (!user && target !== "signin" && target !== "register") {
+        setPage("signin");
+        return;
+      }
+      setPage(target);
+      if (e.state?.carId) {
+        const match = cars.find(c => c.id === e.state.carId);
+        if (match) setSelectedCar(match);
       }
     };
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, [cars, user]);
+
+  const isDemo = Boolean(user?.isDemo);
 
   const showToast = useCallback((msg, type = "default") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -197,6 +198,13 @@ export function AppProvider({ children }) {
   }, []);
 
   const navigate = useCallback((to, data = null) => {
+    // Require Sign In or Demo Mode before leaving auth pages
+    if (!user && to !== "signin" && to !== "register") {
+      showToast("Please sign in or enter Demo Mode first", "warn");
+      setPage("signin");
+      return;
+    }
+
     setPrevPage(page);
     if (to === "detail" && data) {
       setSelectedCar(data);
@@ -211,7 +219,7 @@ export function AppProvider({ children }) {
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [page, selectedCar]);
+  }, [page, selectedCar, user, showToast]);
 
   const goBack = useCallback(() => {
     if (window.history.length > 1 && window.location.hash) {
@@ -226,8 +234,12 @@ export function AppProvider({ children }) {
   const toggleWishlist = useCallback((e, car) => {
     if (e && e.stopPropagation) e.stopPropagation();
     if (!user) {
-      showToast("Please sign in or use Demo Mode to save cars", "warn");
+      showToast("Please sign in to save cars", "warn");
       navigate("signin");
+      return;
+    }
+    if (user.isDemo) {
+      showToast("Demo Mode is view-only. Sign in with a real account to save cars.", "warn");
       return;
     }
     setWishlist(w => {
@@ -257,6 +269,10 @@ export function AppProvider({ children }) {
   }, [showToast]);
 
   const addListing = useCallback((newCar) => {
+    if (user?.isDemo) {
+      showToast("Demo Mode is view-only. Create an account to list a car.", "warn");
+      return null;
+    }
     const fullCar = {
       id: Date.now(),
       badge: "Verified Listing",
@@ -296,6 +312,10 @@ export function AppProvider({ children }) {
   }, [showToast]);
 
   const bookTestDrive = useCallback((car, details) => {
+    if (user?.isDemo) {
+      showToast("Demo Mode is view-only. Sign in with a real account to book test drives.", "warn");
+      return null;
+    }
     const newBooking = {
       id: "TD-" + Date.now().toString().slice(-6),
       carId: car.id,
@@ -335,6 +355,10 @@ export function AppProvider({ children }) {
   }, [showToast]);
 
   const reserveCar = useCallback((car, reservationDetails) => {
+    if (user?.isDemo) {
+      showToast("Demo Mode is view-only. Sign in with a real account to reserve a vehicle.", "warn");
+      return null;
+    }
     const refCode = "RES-" + Math.floor(100000 + Math.random() * 900000);
     const newReservation = {
       id: refCode,
@@ -370,6 +394,10 @@ export function AppProvider({ children }) {
   }, [showToast]);
 
   const applyForLoan = useCallback((car, loanDetails) => {
+    if (user?.isDemo) {
+      showToast("Demo Mode is view-only. Sign in with a real account to apply for car loans.", "warn");
+      return null;
+    }
     const appId = "LOAN-" + Date.now().toString().slice(-6);
     const newLoan = {
       id: appId,
@@ -498,6 +526,11 @@ export function AppProvider({ children }) {
     navigate("signin");
   }, [navigate, showToast]);
 
+  const exitDemoToAuth = useCallback((authPage = "register") => {
+    setUser(null);
+    navigate(authPage);
+  }, [navigate]);
+
   return (
     <AppContext.Provider
       value={{
@@ -511,12 +544,14 @@ export function AppProvider({ children }) {
         toggleListingStatus,
         deleteListing,
         user,
+        isDemo,
         accounts,
         registerAccount,
         signInWithEmail,
         updateUserProfile,
         login,
         logout,
+        exitDemoToAuth,
         wishlist,
         toggleWishlist,
         compareCars,

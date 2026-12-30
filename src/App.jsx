@@ -86,11 +86,56 @@ function CompareBar() {
   );
 }
 
+function DemoBanner() {
+  const { isDemo, exitDemoToAuth } = useApp();
+  if (!isDemo) return null;
+  return (
+    <div
+      style={{
+        background: "linear-gradient(90deg, #0f172a 0%, #1e293b 100%)",
+        color: "#e2e8f0",
+        padding: "9px 20px",
+        fontSize: "13px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "12px",
+        flexWrap: "wrap",
+        borderBottom: "1px solid rgba(56, 189, 248, 0.25)"
+      }}
+    >
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+        <Icon name="info" size={14} color="#38bdf8" />
+        <strong>Demo Mode (View-Only):</strong> You can browse cars & inspect specs. Booking, ₹999 holds, selling & loans require an account.
+      </span>
+      <button
+        type="button"
+        onClick={() => exitDemoToAuth("register")}
+        style={{
+          background: "#2563eb",
+          color: "#ffffff",
+          border: "none",
+          borderRadius: 7,
+          padding: "5px 12px",
+          fontSize: "12px",
+          fontWeight: 700,
+          cursor: "pointer"
+        }}
+      >
+        Create Free Account / Sign In →
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
-  const { page } = useApp();
-  const isAuth = AUTH_PAGES.includes(page);
+  const { page, user } = useApp();
+  const isAuth = AUTH_PAGES.includes(page) || !user;
 
   const renderPage = () => {
+    if (!user) {
+      return page === "register" ? <RegisterPage /> : <SignInPage />;
+    }
     switch (page) {
       case "signin":    return <SignInPage />;
       case "register":  return <RegisterPage />;
@@ -110,6 +155,7 @@ export default function App() {
   return (
     <div className="app-root">
       {!isAuth && <Navbar />}
+      {!isAuth && <DemoBanner />}
       <main>{renderPage()}</main>
       {!isAuth && <Footer />}
       {!isAuth && <CompareBar />}

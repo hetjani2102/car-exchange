@@ -5,7 +5,7 @@ import Icon from "../components/Icon";
 import "./ContactPage.css";
 
 export default function ContactPage() {
-  const { showToast, goBack } = useApp();
+  const { isDemo, showToast, goBack } = useApp();
   const [form, setForm] = useState({ name: "", email: "", phone: "", hub: "Ahmedabad", message: "" });
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
@@ -17,6 +17,10 @@ export default function ContactPage() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isDemo) {
+      showToast("Demo Mode is view-only. Please create an account or sign in to send support inquiries.", "warn");
+      return;
+    }
     const errs = {};
     if (!isValidName(form.name)) errs.name = "Enter your full name (min 2 letters)";
     if (!isValidEmail(form.email)) errs.email = "Enter a valid email address";

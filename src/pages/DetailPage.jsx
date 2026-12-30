@@ -41,7 +41,7 @@ const INSPECTION_CATEGORIES = [
 ];
 
 export default function DetailPage() {
-  const { selectedCar: car, cars, user, navigate, goBack, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar, applyForLoan } = useApp();
+  const { selectedCar: car, cars, user, isDemo, navigate, goBack, exitDemoToAuth, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar, applyForLoan } = useApp();
   const [activePhoto, setActivePhoto] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [testDriveModal, setTestDriveModal] = useState(false);
@@ -49,6 +49,7 @@ export default function DetailPage() {
   const [reserveModal, setReserveModal] = useState(false);
   const [reserveReceipt, setReserveReceipt] = useState(null);
   const [loanSubmitted, setLoanSubmitted] = useState(null);
+  const [demoGateAction, setDemoGateAction] = useState(null);
 
   // EMI Calculator states
   const [downPaymentPct, setDownPaymentPct] = useState(20);
@@ -450,11 +451,15 @@ export default function DetailPage() {
                         <button
                           className="esb-apply-btn"
                           onClick={() => {
+                            if (isDemo) {
+                              setDemoGateAction("Apply for an Instant Car Loan");
+                              return;
+                            }
                             const app = applyForLoan(car, { principal, emi: calculatedEMI, tenureYears, interestRate });
-                            setLoanSubmitted(app);
+                            if (app) setLoanSubmitted(app);
                           }}
                         >
-                          Apply for Instant Car Loan →
+                          {isDemo ? "Sign In to Apply for Car Loan →" : "Apply for Instant Car Loan →"}
                         </button>
                       )}
                     </div>
@@ -496,12 +501,25 @@ export default function DetailPage() {
                     </div>
 
                     <div className="sp-btns">
-                      <button className="sp-btn-phone" onClick={() => setContactModal(true)}>
-                        <Icon name="phone" size={16} /> Call Seller ({car.phone})
+                      <button
+                        className="sp-btn-phone"
+                        onClick={() => {
+                          if (isDemo) {
+                            setDemoGateAction("Contact Seller & Hub Phone");
+                            return;
+                          }
+                          setContactModal(true);
+                        }}
+                      >
+                        <Icon name="phone" size={16} /> {isDemo ? "Sign In to View Seller Phone" : `Call Seller (${car.phone})`}
                       </button>
                       <button
                         className="sp-btn-whatsapp"
                         onClick={() => {
+                          if (isDemo) {
+                            setDemoGateAction("Chat with Seller on WhatsApp");
+                            return;
+                          }
                           const raw = (car.phone || "+919898012345").replace(/\D/g, "");
                           const waPhone = raw.length === 10 ? `91${raw}` : raw;
                           const msg = `Hi ${car.seller}, I am interested in your ${car.year} ${car.make} ${car.model} listed on CarExchange (${formatPrice(car.price)}). Is it available for inspection?`;
@@ -548,22 +566,63 @@ export default function DetailPage() {
 
               {/* COMMERCIAL CTAs */}
               <div className="pac-cta-buttons">
-                {/* RESERVE TOKEN BUTTON (Crucial commercial feature) */}
-                <button className="pac-btn-reserve" onClick={() => setReserveModal(true)}>
-                  <div className="pbr-main">
-                    <Icon name="shield" size={16} /> Reserve for ₹999
+                {isDemo && (
+                  <div style={{ padding: "10px 12px", borderRadius: 10, background: "#eff6ff", border: "1px solid #bfdbfe", fontSize: 12.5, color: "#1e3a8a", lineHeight: 1.45 }}>
+                    <strong>Demo Mode (View-Only):</strong> Vehicle booking, ₹999 holds & seller contact are locked.{" "}
+                    <button
+                      type="button"
+                      onClick={() => exitDemoToAuth("register")}
+                      style={{ background: "none", border: "none", color: "#2563eb", fontWeight: 700, cursor: "pointer", padding: 0, textDecoration: "underline" }}
+                    >
+                      Create a free account
+                    </button>{" "}
+                    to book.
                   </div>
-                  <div className="pbr-sub">Holds Car for 48 Hrs (100% Refundable)</div>
+                )}
+
+                {/* RESERVE TOKEN BUTTON (Crucial commercial feature) */}
+                <button
+                  className="pac-btn-reserve"
+                  onClick={() => {
+                    if (isDemo) {
+                      setDemoGateAction("Reserve Vehicle for ₹999");
+                      return;
+                    }
+                    setReserveModal(true);
+                  }}
+                >
+                  <div className="pbr-main">
+                    <Icon name={isDemo ? "lock" : "shield"} size={16} /> Reserve for ₹999
+                  </div>
+                  <div className="pbr-sub">{isDemo ? "Sign in required to lock car" : "Holds Car for 48 Hrs (100% Refundable)"}</div>
                 </button>
 
                 {/* TEST DRIVE BUTTON */}
-                <button className="pac-btn-primary" onClick={() => setTestDriveModal(true)}>
-                  <Icon name="calendar" size={16} /> Book Free Doorstep Test Drive
+                <button
+                  className="pac-btn-primary"
+                  onClick={() => {
+                    if (isDemo) {
+                      setDemoGateAction("Book a Doorstep Test Drive");
+                      return;
+                    }
+                    setTestDriveModal(true);
+                  }}
+                >
+                  <Icon name={isDemo ? "lock" : "calendar"} size={16} /> Book Free Doorstep Test Drive
                 </button>
 
                 {/* CONTACT SELLER */}
-                <button className="pac-btn-secondary" onClick={() => setContactModal(true)}>
-                  <Icon name="phone" size={16} /> Contact Verified Hub / Seller
+                <button
+                  className="pac-btn-secondary"
+                  onClick={() => {
+                    if (isDemo) {
+                      setDemoGateAction("Contact Verified Hub / Seller");
+                      return;
+                    }
+                    setContactModal(true);
+                  }}
+                >
+                  <Icon name={isDemo ? "lock" : "phone"} size={16} /> Contact Verified Hub / Seller
                 </button>
               </div>
 
@@ -857,6 +916,49 @@ export default function DetailPage() {
                 </a>
                 <button className="scc-chat-btn" onClick={() => { setContactModal(false); showToast("WhatsApp chat initiated!", "success"); }}>
                   Open WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DEMO MODE ACCESS GATE MODAL */}
+      {demoGateAction && (
+        <div className="modal-overlay fade-in" onClick={() => setDemoGateAction(null)}>
+          <div className="modal-card" onClick={e => e.stopPropagation()}>
+            <div className="modal-header">
+              <h3>Account Required</h3>
+              <button className="modal-close" onClick={() => setDemoGateAction(null)}>
+                <Icon name="x" size={16} />
+              </button>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14, paddingTop: 4 }}>
+              <div style={{ padding: "14px 16px", borderRadius: 12, background: "#eff6ff", border: "1px solid #bfdbfe", color: "#1e3a8a", fontSize: 14, lineHeight: 1.5 }}>
+                <strong>{demoGateAction}</strong> is disabled in <strong>View-Only Demo Mode</strong>. You can preview cars, inspection reports, and EMI estimates freely. Sign in or create a free account to unlock bookings, ₹999 holds, and seller contact.
+              </div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  className="modal-submit-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setDemoGateAction(null);
+                    exitDemoToAuth("register");
+                  }}
+                >
+                  Create Free Account →
+                </button>
+                <button
+                  type="button"
+                  className="modal-secondary-btn"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setDemoGateAction(null);
+                    exitDemoToAuth("signin");
+                  }}
+                >
+                  Sign In
                 </button>
               </div>
             </div>
