@@ -81,7 +81,8 @@ export const CARS = [
     owners: 1,
     image: "/images/cars/creta.jpg",
     gallery: [
-      "/images/cars/creta.jpg"
+      "/images/cars/creta.jpg",
+      "/images/cars/creta_rear.jpg"
     ],
     badge: "Certified",
     verified: true,
@@ -378,7 +379,8 @@ export const CARS = [
     owners: 1,
     image: "/images/cars/octavia.jpg",
     gallery: [
-      "/images/cars/octavia.jpg"
+      "/images/cars/octavia.jpg",
+      "/images/cars/octavia_interior.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -444,7 +446,8 @@ export const CARS = [
     owners: 1,
     image: "/images/cars/compass.jpg",
     gallery: [
-      "/images/cars/compass.jpg"
+      "/images/cars/compass.jpg",
+      "/images/cars/compass_interior.jpg"
     ],
     badge: "Featured",
     verified: true,
@@ -475,9 +478,10 @@ export const CARS = [
     seats: 5,
     engine: "1.0L HRA0 Turbo CVT",
     owners: 1,
-    image: "/images/cars/magnite.png",
+    image: "/images/cars/magnite.jpg",
     gallery: [
-      "/images/cars/magnite.png"
+      "/images/cars/magnite.jpg",
+      "/images/cars/magnite_rear.jpg"
     ],
     badge: "Low KM",
     verified: true,

@@ -12,12 +12,12 @@ const PRESET_CAR_PHOTOS = [
   { label: "Toyota Camry Hybrid (Sedan)", url: "/images/cars/camry.jpg" },
   { label: "Honda City ZX (Sedan)", url: "/images/cars/city.jpg" },
   { label: "Maruti Swift ZXi (Hatchback)", url: "/images/cars/swift.jpg" },
-  { label: "Mahindra Thar 4x4 (Off-Road)", url: "/images/cars/thar.jpg" },
   { label: "Kia Seltos GTX+ (SUV)", url: "/images/cars/seltos.jpg" },
   { label: "Tata Nexon EV (Electric)", url: "/images/cars/nexon.jpg" },
   { label: "BMW 3 Series M Sport (Sedan)", url: "/images/cars/bmw3.jpg" },
-  { label: "Volkswagen Polo GT TSI (Hatch)", url: "/images/cars/polo.jpg" },
-  { label: "Skoda Octavia L&K (Sedan)", url: "/images/cars/octavia.jpg" }
+  { label: "Mercedes C-Class (Sedan)", url: "/images/cars/mercedes_c.jpg" },
+  { label: "Jeep Compass 4x4 (SUV)", url: "/images/cars/compass.jpg" },
+  { label: "Nissan Magnite Turbo (SUV)", url: "/images/cars/magnite.jpg" }
 ];
 
 const SAMPLE_RTO_DATABASE = {
@@ -80,6 +80,8 @@ export default function SellPage() {
   const [rtoSearching, setRtoSearching] = useState(false);
   const [rtoFound, setRtoFound] = useState(false);
   const [errors, setErrors] = useState({});
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadedPhotos, setUploadedPhotos] = useState([]);
 
   const [form, setForm] = useState({
     make: "Hyundai",
@@ -105,6 +107,69 @@ export default function SellPage() {
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }));
     setErrors(e => ({ ...e, [k]: "" }));
+  };
+
+  // Compress uploaded photo via canvas so it stores cleanly in localStorage
+  const compressImageFile = (file) => {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Only JPG, PNG, or WebP image files are supported"));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxWidth = 1000;
+          const scale = Math.min(1, maxWidth / img.width);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => reject(new Error("Could not read image file"));
+        img.src = evt.target.result;
+      };
+      reader.onerror = () => reject(new Error("Failed to load file"));
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handlePhotoFiles = async (fileList) => {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    if (uploadedPhotos.length + files.length > 6) {
+      setErrors(e => ({ ...e, image: "Maximum 6 photos allowed per listing" }));
+      return;
+    }
+
+    const validUrls = [];
+    for (const file of files) {
+      try {
+        const compressed = await compressImageFile(file);
+        validUrls.push(compressed);
+      } catch (err) {
+        setErrors(e => ({ ...e, image: err.message }));
+        return;
+      }
+    }
+
+    const nextGallery = [...uploadedPhotos, ...validUrls];
+    setUploadedPhotos(nextGallery);
+    set("image", nextGallery[0]);
+    showToast(`${validUrls.length} photo${validUrls.length > 1 ? "s" : ""} uploaded and optimized!`, "success");
+  };
+
+  const removeUploadedPhoto = (idx) => {
+    const next = uploadedPhotos.filter((_, i) => i !== idx);
+    setUploadedPhotos(next);
+    if (next.length > 0) {
+      set("image", next[0]);
+    } else {
+      set("image", PRESET_CAR_PHOTOS[0].url);
+    }
   };
 
   const validateStep = (s) => {
@@ -199,7 +264,7 @@ export default function SellPage() {
       owners: Number(form.owners) || 1,
       rto: form.rto,
       image: form.image || "/images/cars/creta.jpg",
-      gallery: [form.image || "/images/cars/creta.jpg"],
+      gallery: uploadedPhotos.length > 0 ? uploadedPhotos : [form.image || "/images/cars/creta.jpg"],
       description: form.description,
       location: form.location,
       seller: form.sellerName,
@@ -543,8 +608,65 @@ export default function SellPage() {
                   </div>
                 </div>
 
+                {/* REAL DRAG & DROP MULTI-PHOTO UPLOADER */}
+                <div style={{ marginTop: 18 }}>
+                  <label className="pps-label">Upload Real Car Photos (Up to 6 Angles)</label>
+                  <label
+                    className={`photo-dropzone ${isDragging ? "dragging" : ""} ${errors.image ? "has-error" : ""}`}
+                    style={{ display: "block" }}
+                    onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setIsDragging(false);
+                      handlePhotoFiles(e.dataTransfer.files);
+                    }}
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      style={{ display: "none" }}
+                      onChange={(e) => handlePhotoFiles(e.target.files)}
+                    />
+                    <div className="pdz-icon">
+                      <Icon name="upload" size={20} />
+                    </div>
+                    <div className="pdz-title">Drag & drop vehicle photos here, or click to browse</div>
+                    <div className="pdz-sub">JPG, PNG or WebP · Automatically optimized for fast loading</div>
+                    <span className="pdz-btn">Choose Photos from Device</span>
+                  </label>
+
+                  {uploadedPhotos.length > 0 && (
+                    <div className="uploaded-gallery-grid">
+                      {uploadedPhotos.map((src, i) => (
+                        <div
+                          key={i}
+                          className={`ug-item ${form.image === src ? "cover" : ""}`}
+                          onClick={() => set("image", src)}
+                          title="Click to set as Cover Photo"
+                        >
+                          <img src={src} alt={`Upload ${i + 1}`} />
+                          {form.image === src && <span className="ug-cover-badge">Cover</span>}
+                          <button
+                            type="button"
+                            className="ug-remove-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              removeUploadedPhoto(i);
+                            }}
+                            title="Remove photo"
+                          >
+                            <Icon name="x" size={11} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="preset-photos-section">
-                  <label className="pps-label">Or choose an authentic photograph matching your car:</label>
+                  <label className="pps-label">Or choose an authentic studio photograph matching your car:</label>
                   <div className="preset-photos-grid">
                     {PRESET_CAR_PHOTOS.map((p, i) => (
                       <div

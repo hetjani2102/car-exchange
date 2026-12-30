@@ -37,12 +37,12 @@ export function AppProvider({ children }) {
   // Marketplace Listings: Always ensure fresh INITIAL_CARS with local authentic images
   const [cars, setCars] = useState(() => {
     try {
-      // Clear legacy storage keys that had old Unsplash images
-      ["ce_marketplace_cars", "ce_marketplace_cars_v2", "ce_marketplace_cars_v3", "ce_marketplace_cars_v4", "ce_marketplace_cars_v5"].forEach(k => {
+      // Clear legacy storage keys
+      ["ce_marketplace_cars", "ce_marketplace_cars_v2", "ce_marketplace_cars_v3", "ce_marketplace_cars_v4", "ce_marketplace_cars_v5", "ce_marketplace_cars_v6"].forEach(k => {
         try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
       });
 
-      const saved = localStorage.getItem("ce_marketplace_cars_v6");
+      const saved = localStorage.getItem("ce_marketplace_cars_v7");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -102,7 +102,7 @@ export function AppProvider({ children }) {
 
   // Sync to localStorage
   useEffect(() => {
-    localStorage.setItem("ce_marketplace_cars_v6", JSON.stringify(cars));
+    localStorage.setItem("ce_marketplace_cars_v7", JSON.stringify(cars));
   }, [cars]);
 
   useEffect(() => {
