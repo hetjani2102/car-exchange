@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
+import { isValidEmail, isValidIndianPhone, isValidName } from "../utils/validation";
 import Icon from "../components/Icon";
 import "./AuthPages.css";
 
@@ -26,12 +27,12 @@ export default function RegisterPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.name || form.name.length < 2) e.name = "Enter your full name";
-    if (!form.email || !/\S+@\S+\.\S+/.test(form.email)) e.email = "Enter a valid email";
-    if (!form.phone || form.phone.length < 10) e.phone = "Enter a 10-digit phone number";
+    if (!isValidName(form.name)) e.name = "Enter your full name (min 2 letters)";
+    if (!isValidEmail(form.email)) e.email = "Enter a valid email address";
+    if (!isValidIndianPhone(form.phone)) e.phone = "Enter a valid 10-digit mobile (starts with 6–9)";
     if (!form.city) e.city = "Select your Gujarat city";
-    if (!form.password || form.password.length < 6) e.password = "Minimum 6 characters";
-    if (form.password !== form.confirm) e.confirm = "Passwords do not match";
+    if (!form.password || form.password.length < 6) e.password = "Minimum 6 characters required";
+    if (!form.confirm || form.password !== form.confirm) e.confirm = "Passwords do not match";
     return e;
   };
 
@@ -159,7 +160,7 @@ export default function RegisterPage() {
               <p>Join 8,400+ verified buyers and sellers in Gujarat</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="ah-auth-form">
+            <form onSubmit={handleSubmit} className="ah-auth-form" noValidate>
               <div className="ah-form-row">
                 <div className={`ah-field ${errors.name ? "has-error" : ""}`}>
                   <label>Full Name *</label>
@@ -171,7 +172,11 @@ export default function RegisterPage() {
                       onChange={e => set("name", e.target.value)}
                     />
                   </div>
-                  {errors.name && <span className="ah-err">{errors.name}</span>}
+                  {errors.name && (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.name}
+                    </span>
+                  )}
                 </div>
 
                 <div className={`ah-field ${errors.phone ? "has-error" : ""}`}>
@@ -179,12 +184,17 @@ export default function RegisterPage() {
                   <div className="ah-input-box">
                     <Icon name="phone" size={16} />
                     <input
+                      type="tel"
                       placeholder="98765 43210"
                       value={form.phone}
                       onChange={e => set("phone", e.target.value)}
                     />
                   </div>
-                  {errors.phone && <span className="ah-err">{errors.phone}</span>}
+                  {errors.phone && (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.phone}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -200,7 +210,11 @@ export default function RegisterPage() {
                       onChange={e => set("email", e.target.value)}
                     />
                   </div>
-                  {errors.email && <span className="ah-err">{errors.email}</span>}
+                  {errors.email && (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.email}
+                    </span>
+                  )}
                 </div>
 
                 <div className="ah-field">
@@ -231,7 +245,11 @@ export default function RegisterPage() {
                       <Icon name={showPass ? "eyeOff" : "eye"} size={16} />
                     </button>
                   </div>
-                  {errors.password && <span className="ah-err">{errors.password}</span>}
+                  {errors.password && (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.password}
+                    </span>
+                  )}
                 </div>
 
                 <div className={`ah-field ${errors.confirm ? "has-error" : ""}`}>
@@ -245,7 +263,15 @@ export default function RegisterPage() {
                       onChange={e => set("confirm", e.target.value)}
                     />
                   </div>
-                  {errors.confirm && <span className="ah-err">{errors.confirm}</span>}
+                  {errors.confirm ? (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.confirm}
+                    </span>
+                  ) : form.confirm && form.confirm === form.password && form.password.length >= 6 ? (
+                    <span className="field-valid-hint">
+                      <Icon name="check" size={12} /> Passwords match
+                    </span>
+                  ) : null}
                 </div>
               </div>
 

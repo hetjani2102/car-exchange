@@ -309,3 +309,74 @@ a {
   background: var(--primary-hover);
   transform: translateY(-1px);
 }
+
+/* UNIFIED AUTO.HUNT THEME VALIDATION SYSTEM */
+.form-field.has-error input,
+.form-field.has-error select,
+.form-field.has-error textarea,
+.modal-field.has-error input,
+.modal-field.has-error select,
+.cf-field.has-error input,
+.cf-field.has-error select,
+.cf-field.has-error textarea,
+.rto-plate-input.has-error {
+  border-color: #dc2626 !important;
+  background: #fef2f2 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
+}
+
+.field-error-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #dc2626;
+  margin-top: 2px;
+  animation: fadeIn 0.18s ease;
+}
+
+.field-error-msg svg {
+  flex-shrink: 0;
+  color: #dc2626;
+}
+
+.field-valid-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #059669;
+  margin-top: 2px;
+}
+
+.form-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  animation: fadeIn 0.2s ease;
+}
+.form-error-banner svg {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.field-char-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: right;
+  margin-top: 2px;
+}
+.field-char-count.ok {
+  color: #059669;
+}

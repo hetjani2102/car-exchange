@@ -1,19 +1,31 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
+import { isValidEmail, isValidIndianPhone, isValidName } from "../utils/validation";
 import Icon from "../components/Icon";
 import "./ContactPage.css";
 
 export default function ContactPage() {
   const { showToast, goBack } = useApp();
   const [form, setForm] = useState({ name: "", email: "", phone: "", hub: "Ahmedabad", message: "" });
+  const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
 
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const set = (k, v) => {
+    setForm(f => ({ ...f, [k]: v }));
+    setErrors(e => ({ ...e, [k]: "" }));
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
-      showToast("Please fill all required fields", "warn");
+    const errs = {};
+    if (!isValidName(form.name)) errs.name = "Enter your full name (min 2 letters)";
+    if (!isValidEmail(form.email)) errs.email = "Enter a valid email address";
+    if (!isValidIndianPhone(form.phone)) errs.phone = "Enter a valid 10-digit Indian mobile (starts with 6–9)";
+    if (!form.message.trim() || form.message.trim().length < 10) errs.message = "Please enter at least 10 characters describing your inquiry";
+
+    if (Object.keys(errs).length) {
+      setErrors(errs);
+      showToast("Please correct the highlighted fields", "warn");
       return;
     }
     setSent(true);
@@ -87,40 +99,46 @@ export default function ContactPage() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="c-form">
+                <form onSubmit={handleSubmit} className="c-form" noValidate>
                   <div className="form-two-col">
-                    <div className="cf-field">
+                    <div className={`cf-field ${errors.name ? "has-error" : ""}`}>
                       <label>Your Full Name *</label>
                       <input
                         placeholder="e.g. Arjun Patel"
-                        required
                         value={form.name}
                         onChange={e => set("name", e.target.value)}
                       />
+                      {errors.name && (
+                        <span className="field-error-msg"><Icon name="info" size={12} /> {errors.name}</span>
+                      )}
                     </div>
 
-                    <div className="cf-field">
+                    <div className={`cf-field ${errors.email ? "has-error" : ""}`}>
                       <label>Email Address *</label>
                       <input
                         type="email"
                         placeholder="name@example.com"
-                        required
                         value={form.email}
                         onChange={e => set("email", e.target.value)}
                       />
+                      {errors.email && (
+                        <span className="field-error-msg"><Icon name="info" size={12} /> {errors.email}</span>
+                      )}
                     </div>
                   </div>
 
                   <div className="form-two-col">
-                    <div className="cf-field">
+                    <div className={`cf-field ${errors.phone ? "has-error" : ""}`}>
                       <label>Contact Phone (WhatsApp) *</label>
                       <input
                         type="tel"
                         placeholder="+91 98765 00000"
-                        required
                         value={form.phone}
                         onChange={e => set("phone", e.target.value)}
                       />
+                      {errors.phone && (
+                        <span className="field-error-msg"><Icon name="info" size={12} /> {errors.phone}</span>
+                      )}
                     </div>
 
                     <div className="cf-field">
@@ -135,15 +153,24 @@ export default function ContactPage() {
                     </div>
                   </div>
 
-                  <div className="cf-field">
+                  <div className={`cf-field ${errors.message ? "has-error" : ""}`}>
                     <label>How Can We Help You? *</label>
                     <textarea
                       rows={4}
                       placeholder="Ask about a specific car listing, schedule a doorstep valuation, or inquire about loan assistance..."
-                      required
                       value={form.message}
                       onChange={e => set("message", e.target.value)}
                     />
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      {errors.message ? (
+                        <span className="field-error-msg"><Icon name="info" size={12} /> {errors.message}</span>
+                      ) : (
+                        <span className="field-valid-hint">Minimum 10 characters</span>
+                      )}
+                      <span className={`field-char-count ${form.message.trim().length >= 10 ? "ok" : ""}`}>
+                        {form.message.trim().length}/10+
+                      </span>
+                    </div>
                   </div>
 
                   <button type="submit" className="cf-submit-btn">

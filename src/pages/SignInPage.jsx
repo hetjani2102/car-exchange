@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
+import { isValidEmail } from "../utils/validation";
 import Icon from "../components/Icon";
 import "./AuthPages.css";
 
@@ -17,10 +18,10 @@ export default function SignInPage() {
 
   const validate = () => {
     const e = {};
-    if (!form.email) e.email = "Email is required";
-    else if (!/\S+@\S+\.\S+/.test(form.email)) e.email = "Enter a valid email address";
+    if (!form.email.trim()) e.email = "Email address is required";
+    else if (!isValidEmail(form.email)) e.email = "Enter a valid email (e.g. name@domain.com)";
     if (!form.password) e.password = "Password is required";
-    else if (form.password.length < 6) e.password = "Minimum 6 characters";
+    else if (form.password.length < 6) e.password = "Password must be at least 6 characters";
     return e;
   };
 
@@ -181,7 +182,7 @@ export default function SignInPage() {
               <span>or continue with email</span>
             </div>
 
-            <form onSubmit={handleSubmit} className="ah-auth-form">
+            <form onSubmit={handleSubmit} className="ah-auth-form" noValidate>
               <div className={`ah-field ${errors.email ? "has-error" : ""}`}>
                 <label>Email Address</label>
                 <div className="ah-input-box">
@@ -194,7 +195,11 @@ export default function SignInPage() {
                     autoComplete="email"
                   />
                 </div>
-                {errors.email && <span className="ah-err">{errors.email}</span>}
+                {errors.email && (
+                  <span className="field-error-msg">
+                    <Icon name="info" size={12} /> {errors.email}
+                  </span>
+                )}
               </div>
 
               <div className={`ah-field ${errors.password ? "has-error" : ""}`}>
@@ -221,7 +226,11 @@ export default function SignInPage() {
                     <Icon name={showPass ? "eyeOff" : "eye"} size={16} />
                   </button>
                 </div>
-                {errors.password && <span className="ah-err">{errors.password}</span>}
+                {errors.password && (
+                  <span className="field-error-msg">
+                    <Icon name="info" size={12} /> {errors.password}
+                  </span>
+                )}
               </div>
 
               <button type="submit" className="ah-submit-btn" disabled={loading}>

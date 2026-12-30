@@ -66,7 +66,7 @@
   display: grid;
   grid-template-columns: 1fr 380px;
   gap: 32px;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 /* LEFT COLUMN */

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
+import { isValidIndianPhone, isValidName, isValidRtoPlate, isValidImageSource } from "../utils/validation";
 import Icon from "../components/Icon";
 import { formatPrice } from "../data/cars";
 import "./SellPage.css";
@@ -75,8 +76,10 @@ export default function SellPage() {
   const [step, setStep] = useState(0);
   const [publishedCar, setPublishedCar] = useState(null);
   const [regInput, setRegInput] = useState("");
+  const [rtoError, setRtoError] = useState("");
   const [rtoSearching, setRtoSearching] = useState(false);
   const [rtoFound, setRtoFound] = useState(false);
+  const [errors, setErrors] = useState({});
 
   const [form, setForm] = useState({
     make: "Hyundai",
@@ -99,11 +102,54 @@ export default function SellPage() {
     location: "Ahmedabad"
   });
 
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const set = (k, v) => {
+    setForm(f => ({ ...f, [k]: v }));
+    setErrors(e => ({ ...e, [k]: "" }));
+  };
+
+  const validateStep = (s) => {
+    const e = {};
+    if (s === 0) {
+      if (!form.model.trim() || form.model.trim().length < 2) e.model = "Enter a valid car model & variant";
+      if (!form.color.trim() || form.color.trim().length < 2) e.color = "Enter exterior color";
+    } else if (s === 1) {
+      const kmNum = Number(form.km);
+      if (form.km === "" || isNaN(kmNum) || kmNum < 0 || kmNum > 300000) e.km = "Enter valid kilometers (0 – 3,00,000)";
+      if (!form.engine.trim() || form.engine.trim().length < 3) e.engine = "Enter engine specification";
+      if (!form.rto.trim() || form.rto.trim().length < 4) e.rto = "Enter valid RTO passing code (e.g. GJ-01)";
+    } else if (s === 2) {
+      const priceNum = Number(form.priceLakhs);
+      if (!form.priceLakhs || isNaN(priceNum) || priceNum < 0.5 || priceNum > 500) e.priceLakhs = "Enter a valid price between ₹0.5 and ₹500 Lakh";
+      if (!isValidImageSource(form.image)) e.image = "Provide a valid photo URL or select a preset below";
+      if (!form.description.trim() || form.description.trim().length < 20) e.description = "Add at least 20 characters describing vehicle condition";
+    } else if (s === 3) {
+      if (!isValidName(form.sellerName)) e.sellerName = "Enter a valid seller name (min 2 letters)";
+      if (!isValidIndianPhone(form.sellerPhone)) e.sellerPhone = "Enter a valid 10-digit Indian mobile number";
+    }
+    return e;
+  };
+
+  const goNextStep = (nextIdx) => {
+    const errs = validateStep(step);
+    if (Object.keys(errs).length) {
+      setErrors(errs);
+      showToast("Please fix the highlighted fields to continue", "warn");
+      return;
+    }
+    setStep(nextIdx);
+  };
 
   const handleRtoLookup = (plateNum) => {
     const clean = (plateNum || regInput).toUpperCase().trim();
-    if (!clean) return;
+    if (!clean) {
+      setRtoError("Enter a registration number (e.g. GJ-01-BK-2024)");
+      return;
+    }
+    if (!isValidRtoPlate(clean)) {
+      setRtoError("Invalid RTO format. Example: GJ-01-BK-2024");
+      return;
+    }
+    setRtoError("");
     setRtoSearching(true);
     setRtoFound(false);
 
@@ -115,22 +161,29 @@ export default function SellPage() {
           ...prev,
           ...match
         }));
+        setErrors({});
         setRtoFound(true);
-        showToast(`✓ VAHAN RTO record found for ${clean}! Details auto-filled.`, "success");
+        showToast(`VAHAN RTO record found for ${clean}! Details auto-filled.`, "success");
       } else {
-        // Fallback realistic RTO parsing
-        const rtoCode = clean.split("-").slice(0, 2).join("-");
+        const parts = clean.replace(/\s+/g, "-").split("-");
+        const rtoCode = parts.length >= 2 ? `${parts[0]}-${parts[1]}` : clean.slice(0, 4);
         setForm(prev => ({
           ...prev,
           rto: `${rtoCode} (Gujarat Passing)`
         }));
         showToast(`RTO series recognized for ${clean}. You can continue below.`, "default");
       }
-    }, 600);
+    }, 550);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    const errs = validateStep(3);
+    if (Object.keys(errs).length) {
+      setErrors(errs);
+      showToast("Please enter valid seller details before publishing", "warn");
+      return;
+    }
     const finalPrice = Math.round(Number(form.priceLakhs) * 100000);
     const newCar = {
       make: form.make,
@@ -242,13 +295,16 @@ export default function SellPage() {
                     <p>Lookup government VAHAN database to instantly fetch model, year, and RTO specs.</p>
                   </div>
                   <div className="rlb-input-row">
-                    <div className="rto-plate-input">
+                    <div className={`rto-plate-input ${rtoError ? "has-error" : ""}`}>
                       <span className="rpi-ind">IND</span>
                       <input
                         type="text"
                         placeholder="GJ-01-BK-2024"
                         value={regInput}
-                        onChange={e => setRegInput(e.target.value)}
+                        onChange={e => {
+                          setRegInput(e.target.value);
+                          setRtoError("");
+                        }}
                         onKeyDown={e => e.key === "Enter" && handleRtoLookup()}
                       />
                     </div>
@@ -261,6 +317,11 @@ export default function SellPage() {
                       {rtoSearching ? "Verifying..." : "Fetch Car Specs →"}
                     </button>
                   </div>
+                  {rtoError && (
+                    <span className="field-error-msg" style={{ marginTop: 8 }}>
+                      <Icon name="info" size={12} /> {rtoError}
+                    </span>
+                  )}
 
                   {/* Sample Chips */}
                   <div className="rto-samples">
@@ -299,15 +360,17 @@ export default function SellPage() {
                     </select>
                   </div>
 
-                  <div className="form-field">
+                  <div className={`form-field ${errors.model ? "has-error" : ""}`}>
                     <label>Model & Variant *</label>
                     <input
                       type="text"
                       placeholder="e.g. City ZX, Creta SX(O), Swift ZXi"
-                      required
                       value={form.model}
                       onChange={e => set("model", e.target.value)}
                     />
+                    {errors.model && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.model}</span>
+                    )}
                   </div>
 
                   <div className="form-field">
@@ -328,7 +391,7 @@ export default function SellPage() {
                     </select>
                   </div>
 
-                  <div className="form-field">
+                  <div className={`form-field ${errors.color ? "has-error" : ""}`}>
                     <label>Exterior Color *</label>
                     <input
                       type="text"
@@ -336,6 +399,9 @@ export default function SellPage() {
                       value={form.color}
                       onChange={e => set("color", e.target.value)}
                     />
+                    {errors.color && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.color}</span>
+                    )}
                   </div>
 
                   <div className="form-field">
@@ -349,7 +415,7 @@ export default function SellPage() {
                 </div>
 
                 <div className="step-actions">
-                  <button className="btn-next" onClick={() => setStep(1)}>
+                  <button className="btn-next" onClick={() => goNextStep(1)}>
                     Proceed to Specifications →
                   </button>
                 </div>
@@ -379,7 +445,7 @@ export default function SellPage() {
                     </select>
                   </div>
 
-                  <div className="form-field">
+                  <div className={`form-field ${errors.km ? "has-error" : ""}`}>
                     <label>Kilometers Driven *</label>
                     <input
                       type="number"
@@ -387,6 +453,9 @@ export default function SellPage() {
                       value={form.km}
                       onChange={e => set("km", e.target.value)}
                     />
+                    {errors.km && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.km}</span>
+                    )}
                   </div>
 
                   <div className="form-field">
@@ -398,17 +467,20 @@ export default function SellPage() {
                     </select>
                   </div>
 
-                  <div className="form-field">
-                    <label>Engine Specification</label>
+                  <div className={`form-field ${errors.engine ? "has-error" : ""}`}>
+                    <label>Engine Specification *</label>
                     <input
                       type="text"
                       placeholder="e.g. 1.5L Turbo GDi, 1.2L K-Series"
                       value={form.engine}
                       onChange={e => set("engine", e.target.value)}
                     />
+                    {errors.engine && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.engine}</span>
+                    )}
                   </div>
 
-                  <div className="form-field">
+                  <div className={`form-field ${errors.rto ? "has-error" : ""}`}>
                     <label>RTO Passing *</label>
                     <input
                       type="text"
@@ -416,6 +488,9 @@ export default function SellPage() {
                       value={form.rto}
                       onChange={e => set("rto", e.target.value)}
                     />
+                    {errors.rto && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.rto}</span>
+                    )}
                   </div>
                 </div>
 
@@ -423,7 +498,7 @@ export default function SellPage() {
                   <button className="btn-back" onClick={() => setStep(0)}>
                     ← Back
                   </button>
-                  <button className="btn-next" onClick={() => setStep(2)}>
+                  <button className="btn-next" onClick={() => goNextStep(2)}>
                     Proceed to Pricing & Photo →
                   </button>
                 </div>
@@ -436,29 +511,35 @@ export default function SellPage() {
                 <h3>Step 3: Asking Price & Vehicle Photo</h3>
 
                 <div className="form-grid">
-                  <div className="form-field">
+                  <div className={`form-field ${errors.priceLakhs ? "has-error" : ""}`}>
                     <label>Expected Price (₹ in Lakhs) *</label>
                     <input
                       type="number"
                       step="0.05"
                       placeholder="e.g. 14.50 (for 14.5 Lakh)"
-                      required
                       value={form.priceLakhs}
                       onChange={e => set("priceLakhs", e.target.value)}
                     />
-                    <small className="field-hint">
-                      Equivalent to: ₹{Math.round(Number(form.priceLakhs || 0) * 100000).toLocaleString("en-IN")}
-                    </small>
+                    {errors.priceLakhs ? (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.priceLakhs}</span>
+                    ) : (
+                      <small className="field-hint">
+                        Equivalent to: ₹{Math.round(Number(form.priceLakhs || 0) * 100000).toLocaleString("en-IN")}
+                      </small>
+                    )}
                   </div>
 
-                  <div className="form-field">
-                    <label>Custom Photo URL or Direct Image</label>
+                  <div className={`form-field ${errors.image ? "has-error" : ""}`}>
+                    <label>Custom Photo URL or Direct Image *</label>
                     <input
                       type="text"
                       placeholder="Paste image link or choose preset below"
                       value={form.image}
                       onChange={e => set("image", e.target.value)}
                     />
+                    {errors.image && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.image}</span>
+                    )}
                   </div>
                 </div>
 
@@ -478,21 +559,31 @@ export default function SellPage() {
                   </div>
                 </div>
 
-                <div className="form-field" style={{ marginTop: 16 }}>
-                  <label>Vehicle Description & Service Highlights</label>
+                <div className={`form-field ${errors.description ? "has-error" : ""}`} style={{ marginTop: 16 }}>
+                  <label>Vehicle Description & Service Highlights *</label>
                   <textarea
                     rows={3}
                     placeholder="Describe maintenance history, tyre condition, reason for selling..."
                     value={form.description}
                     onChange={e => set("description", e.target.value)}
                   />
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    {errors.description ? (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.description}</span>
+                    ) : (
+                      <span className="field-valid-hint">Minimum 20 characters</span>
+                    )}
+                    <span className={`field-char-count ${form.description.trim().length >= 20 ? "ok" : ""}`}>
+                      {form.description.trim().length}/20+
+                    </span>
+                  </div>
                 </div>
 
                 <div className="step-actions">
                   <button className="btn-back" onClick={() => setStep(1)}>
                     ← Back
                   </button>
-                  <button className="btn-next" onClick={() => setStep(3)}>
+                  <button className="btn-next" onClick={() => goNextStep(3)}>
                     Review & Publish →
                   </button>
                 </div>
@@ -505,26 +596,30 @@ export default function SellPage() {
                 <h3>Step 4: Seller Info & Final Confirmation</h3>
 
                 <div className="form-grid">
-                  <div className="form-field">
+                  <div className={`form-field ${errors.sellerName ? "has-error" : ""}`}>
                     <label>Seller / Owner Name *</label>
                     <input
                       type="text"
                       placeholder="e.g. Arjun Patel"
-                      required
                       value={form.sellerName}
                       onChange={e => set("sellerName", e.target.value)}
                     />
+                    {errors.sellerName && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.sellerName}</span>
+                    )}
                   </div>
 
-                  <div className="form-field">
+                  <div className={`form-field ${errors.sellerPhone ? "has-error" : ""}`}>
                     <label>Contact Phone (WhatsApp Inquiries) *</label>
                     <input
                       type="tel"
                       placeholder="+91 98765 43210"
-                      required
                       value={form.sellerPhone}
                       onChange={e => set("sellerPhone", e.target.value)}
                     />
+                    {errors.sellerPhone && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {errors.sellerPhone}</span>
+                    )}
                   </div>
                 </div>
 

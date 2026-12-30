@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { formatPrice, formatEMI } from "../data/cars";
+import { isValidIndianPhone, isValidName, isFutureOrTodayDate } from "../utils/validation";
 import { CarCard } from "../components/CarCard";
 import Icon from "../components/Icon";
 import "./DetailPage.css";
@@ -60,6 +61,7 @@ export default function DetailPage() {
     name: "",
     phone: ""
   });
+  const [tdErrors, setTdErrors] = useState({});
 
   // Reservation form
   const [resForm, setResForm] = useState({
@@ -67,6 +69,7 @@ export default function DetailPage() {
     phone: "",
     paymentMethod: "UPI (Google Pay / PhonePe / Paytm)"
   });
+  const [resErrors, setResErrors] = useState({});
 
   if (!car) {
     navigate("browse");
@@ -87,20 +90,29 @@ export default function DetailPage() {
 
   const handleBookTestDrive = (e) => {
     e.preventDefault();
-    if (!tdForm.name || !tdForm.phone) {
-      showToast("Please enter your name and phone number", "warn");
+    const errs = {};
+    if (!isFutureOrTodayDate(tdForm.date)) errs.date = "Select today or a future date";
+    if (!isValidName(tdForm.name)) errs.name = "Enter your full name (min 2 letters)";
+    if (!isValidIndianPhone(tdForm.phone)) errs.phone = "Enter a valid 10-digit Indian mobile (starts with 6–9)";
+    if (Object.keys(errs).length) {
+      setTdErrors(errs);
       return;
     }
     bookTestDrive(car, tdForm);
+    setTdErrors({});
     setTestDriveModal(false);
   };
 
   const handleReserveSubmit = (e) => {
     e.preventDefault();
-    if (!resForm.name || !resForm.phone) {
-      showToast("Please enter your name and phone number for reservation", "warn");
+    const errs = {};
+    if (!isValidName(resForm.name)) errs.name = "Enter your full name (min 2 letters)";
+    if (!isValidIndianPhone(resForm.phone)) errs.phone = "Enter a valid 10-digit Indian mobile (starts with 6–9)";
+    if (Object.keys(errs).length) {
+      setResErrors(errs);
       return;
     }
+    setResErrors({});
     const receipt = reserveCar(car, resForm);
     setReserveReceipt(receipt);
   };
@@ -592,27 +604,37 @@ export default function DetailPage() {
                   </div>
                 </div>
 
-                <form onSubmit={handleReserveSubmit} className="modal-form">
-                  <div className="modal-field">
+                <form onSubmit={handleReserveSubmit} className="modal-form" noValidate>
+                  <div className={`modal-field ${resErrors.name ? "has-error" : ""}`}>
                     <label>Your Full Name *</label>
                     <input
                       type="text"
                       placeholder="e.g. Rahul Patel"
-                      required
                       value={resForm.name}
-                      onChange={e => setResForm(f => ({ ...f, name: e.target.value }))}
+                      onChange={e => {
+                        setResForm(f => ({ ...f, name: e.target.value }));
+                        setResErrors(err => ({ ...err, name: "" }));
+                      }}
                     />
+                    {resErrors.name && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {resErrors.name}</span>
+                    )}
                   </div>
 
-                  <div className="modal-field">
+                  <div className={`modal-field ${resErrors.phone ? "has-error" : ""}`}>
                     <label>Mobile Number (For Holding OTP & WhatsApp Receipt) *</label>
                     <input
                       type="tel"
                       placeholder="+91 98765 00000"
-                      required
                       value={resForm.phone}
-                      onChange={e => setResForm(f => ({ ...f, phone: e.target.value }))}
+                      onChange={e => {
+                        setResForm(f => ({ ...f, phone: e.target.value }));
+                        setResErrors(err => ({ ...err, phone: "" }));
+                      }}
                     />
+                    {resErrors.phone && (
+                      <span className="field-error-msg"><Icon name="info" size={12} /> {resErrors.phone}</span>
+                    )}
                   </div>
 
                   <div className="modal-field">
@@ -696,7 +718,7 @@ export default function DetailPage() {
             </div>
             <p className="modal-subtitle">Experience {car.year} {car.make} {car.model} with our certified driver.</p>
 
-            <form onSubmit={handleBookTestDrive} className="modal-form">
+            <form onSubmit={handleBookTestDrive} className="modal-form" noValidate>
               <div className="modal-field">
                 <label>Where would you like the test drive?</label>
                 <select
@@ -708,14 +730,20 @@ export default function DetailPage() {
                 </select>
               </div>
 
-              <div className="modal-field">
+              <div className={`modal-field ${tdErrors.date ? "has-error" : ""}`}>
                 <label>Select Preferred Date *</label>
                 <input
                   type="date"
-                  required
+                  min={new Date().toISOString().split("T")[0]}
                   value={tdForm.date}
-                  onChange={e => setTdForm(f => ({ ...f, date: e.target.value }))}
+                  onChange={e => {
+                    setTdForm(f => ({ ...f, date: e.target.value }));
+                    setTdErrors(err => ({ ...err, date: "" }));
+                  }}
                 />
+                {tdErrors.date && (
+                  <span className="field-error-msg"><Icon name="info" size={12} /> {tdErrors.date}</span>
+                )}
               </div>
 
               <div className="modal-field">
@@ -725,32 +753,43 @@ export default function DetailPage() {
                   onChange={e => setTdForm(f => ({ ...f, time: e.target.value }))}
                 >
                   <option value="10:00 AM">10:00 AM – Morning</option>
+                  <option value="11:00 AM">11:00 AM – Late Morning</option>
                   <option value="12:00 PM">12:00 PM – Noon</option>
                   <option value="03:00 PM">03:00 PM – Afternoon</option>
                   <option value="05:30 PM">05:30 PM – Evening</option>
                 </select>
               </div>
 
-              <div className="modal-field">
+              <div className={`modal-field ${tdErrors.name ? "has-error" : ""}`}>
                 <label>Full Name *</label>
                 <input
                   type="text"
                   placeholder="e.g. Arjun Patel"
-                  required
                   value={tdForm.name}
-                  onChange={e => setTdForm(f => ({ ...f, name: e.target.value }))}
+                  onChange={e => {
+                    setTdForm(f => ({ ...f, name: e.target.value }));
+                    setTdErrors(err => ({ ...err, name: "" }));
+                  }}
                 />
+                {tdErrors.name && (
+                  <span className="field-error-msg"><Icon name="info" size={12} /> {tdErrors.name}</span>
+                )}
               </div>
 
-              <div className="modal-field">
+              <div className={`modal-field ${tdErrors.phone ? "has-error" : ""}`}>
                 <label>Mobile Number (WhatsApp) *</label>
                 <input
                   type="tel"
                   placeholder="+91 98765 00000"
-                  required
                   value={tdForm.phone}
-                  onChange={e => setTdForm(f => ({ ...f, phone: e.target.value }))}
+                  onChange={e => {
+                    setTdForm(f => ({ ...f, phone: e.target.value }));
+                    setTdErrors(err => ({ ...err, phone: "" }));
+                  }}
                 />
+                {tdErrors.phone && (
+                  <span className="field-error-msg"><Icon name="info" size={12} /> {tdErrors.phone}</span>
+                )}
               </div>
 
               <button type="submit" className="modal-submit-btn">
@@ -773,7 +812,7 @@ export default function DetailPage() {
             </div>
 
             <div className="seller-contact-content">
-              <div className="scc-icon">📞</div>
+              <div className="scc-icon"><Icon name="phone" size={32} color="#2563eb" /></div>
               <h4>{car.seller}</h4>
               <p className="scc-phone">{car.phone}</p>
               <span className="scc-verified"><Icon name="shield" size={12} /> Verified Gujarat Hub Seller</span>
