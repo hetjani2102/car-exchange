@@ -186,6 +186,30 @@ export default function DetailPage() {
               )}
             </div>
 
+            {/* AMMO / AUDI STYLE FEATURE HIGHLIGHTS BENTO STRIP */}
+            <div className="bento-highlights-strip">
+              <div className="bhs-card">
+                <span className="bhs-kicker">Powertrain</span>
+                <strong className="bhs-val">{car.engine}</strong>
+                <span className="bhs-sub">{car.transmission} • {car.fuel}</span>
+              </div>
+              <div className="bhs-card">
+                <span className="bhs-kicker">Odometer & History</span>
+                <strong className="bhs-val">{car.km.toLocaleString("en-IN")} km</strong>
+                <span className="bhs-sub">{car.owners === 1 ? "1st Owner (Single Hand)" : `${car.owners} Owners`}</span>
+              </div>
+              <div className="bhs-card">
+                <span className="bhs-kicker">Efficiency / Range</span>
+                <strong className="bhs-val">{car.mileage || "18.5 kmpl"}</strong>
+                <span className="bhs-sub">{car.color} • {car.seats || 5} Seats</span>
+              </div>
+              <div className="bhs-card highlight-green">
+                <span className="bhs-kicker">Inspection Score</span>
+                <strong className="bhs-val">{car.inspectionScore || 96} / 100</strong>
+                <span className="bhs-sub">{car.rto || "GJ Registered"}</span>
+              </div>
+            </div>
+
             {/* Navigation Tabs */}
             <div className="detail-tabs">
               <button

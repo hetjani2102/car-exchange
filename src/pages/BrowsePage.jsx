@@ -2,57 +2,80 @@ import { useState, useMemo, useEffect } from "react";
 import { useApp } from "../context/AppContext";
 import { MAKES, TYPES, FUELS, TRANSMISSIONS, LOCATIONS, SORT_OPTIONS } from "../data/cars";
 import { CarCard, CarCardList } from "../components/CarCard";
+import BrandMark from "../components/BrandMark";
 import Icon from "../components/Icon";
 import "./BrowsePage.css";
+
+const PRICE_BUCKETS = [
+  { min: 0, max: 10, label: "<10L" },
+  { min: 10, max: 15, label: "10-15L" },
+  { min: 15, max: 20, label: "15-20L" },
+  { min: 20, max: 30, label: "20-30L" },
+  { min: 30, max: 55, label: "30L+" }
+];
 
 export default function BrowsePage() {
   const { cars, browseFilters, setBrowseFilters, navigate, goBack } = useApp();
   const [view, setView] = useState("grid");
   const [sort, setSort] = useState("newest");
   const [search, setSearch] = useState(browseFilters.search || "");
+  const [showAllBrands, setShowAllBrands] = useState(false);
+
   const [filters, setFilters] = useState({
     type: browseFilters.type || "All",
     make: browseFilters.make || "All",
-    fuel: "All",
-    transmission: "All",
+    fuel: browseFilters.fuel || "All",
+    transmission: browseFilters.transmission || "All",
     location: browseFilters.location || "All",
     budget: browseFilters.budget || "All",
-    minPrice: "",
-    maxPrice: "",
-    verifiedOnly: false
+    minPrice: 5,
+    maxPrice: 55,
+    verifiedOnly: true
   });
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Sync external filters
+  // Sync external filters from Navbar / HomePage
   useEffect(() => {
-    if (browseFilters.make && browseFilters.make !== "All") {
-      setFilters(f => ({ ...f, make: browseFilters.make }));
-    }
-    if (browseFilters.type && browseFilters.type !== "All") {
-      setFilters(f => ({ ...f, type: browseFilters.type }));
-    }
-    if (browseFilters.location && browseFilters.location !== "All") {
-      setFilters(f => ({ ...f, location: browseFilters.location }));
-    }
-    if (browseFilters.budget && browseFilters.budget !== "All") {
-      setFilters(f => ({ ...f, budget: browseFilters.budget }));
-    }
-    if (browseFilters.search) {
+    setFilters(f => ({
+      ...f,
+      make: browseFilters.make || f.make,
+      type: browseFilters.type || f.type,
+      location: browseFilters.location || f.location,
+      budget: browseFilters.budget || f.budget,
+      fuel: browseFilters.fuel || f.fuel,
+      transmission: browseFilters.transmission || f.transmission
+    }));
+    if (browseFilters.search !== undefined && browseFilters.search !== "") {
       setSearch(browseFilters.search);
     }
   }, [browseFilters]);
 
   const setF = (k, v) => setFilters(f => ({ ...f, [k]: v }));
 
+  // Dynamic price histogram counts from inventory
+  const histogramCounts = useMemo(() => {
+    const counts = PRICE_BUCKETS.map(b =>
+      cars.filter(c => {
+        const lakhs = c.price / 100000;
+        return lakhs >= b.min && lakhs < b.max;
+      }).length
+    );
+    const maxCount = Math.max(...counts, 1);
+    return counts.map((c, idx) => ({
+      ...PRICE_BUCKETS[idx],
+      count: c,
+      heightPct: Math.max(18, Math.round((c / maxCount) * 100)),
+      inRange: PRICE_BUCKETS[idx].max > filters.minPrice && PRICE_BUCKETS[idx].min < filters.maxPrice
+    }));
+  }, [cars, filters.minPrice, filters.maxPrice]);
+
   const filtered = useMemo(() => {
     return cars.filter(car => {
-      // Search text match
       if (search) {
         const text = `${car.make} ${car.model} ${car.year} ${car.location} ${car.color} ${car.fuel} ${car.transmission}`.toLowerCase();
         if (!text.includes(search.toLowerCase())) return false;
       }
 
-      // Dropdown filters
       if (filters.type !== "All" && car.type !== filters.type) return false;
       if (filters.make !== "All" && car.make !== filters.make) return false;
       if (filters.fuel !== "All" && car.fuel !== filters.fuel) return false;
@@ -60,14 +83,12 @@ export default function BrowsePage() {
       if (filters.location !== "All" && car.location !== filters.location) return false;
       if (filters.verifiedOnly && !car.verified) return false;
 
-      // Budget presets
       if (filters.budget === "under_10" && car.price > 1000000) return false;
       if (filters.budget === "10_20" && (car.price < 1000000 || car.price > 2000000)) return false;
       if (filters.budget === "20_plus" && car.price < 2000000) return false;
 
-      // Custom numeric price filters
-      if (filters.minPrice && car.price < Number(filters.minPrice) * 100000) return false;
-      if (filters.maxPrice && car.price > Number(filters.maxPrice) * 100000) return false;
+      const priceLakhs = car.price / 100000;
+      if (priceLakhs < filters.minPrice || priceLakhs > filters.maxPrice) return false;
 
       return true;
     }).sort((a, b) => {
@@ -87,8 +108,8 @@ export default function BrowsePage() {
       transmission: "All",
       location: "All",
       budget: "All",
-      minPrice: "",
-      maxPrice: "",
+      minPrice: 5,
+      maxPrice: 55,
       verifiedOnly: false
     });
     setSearch("");
@@ -97,173 +118,196 @@ export default function BrowsePage() {
 
   const activeFilterTags = useMemo(() => {
     const tags = [];
-    if (search) tags.push({ label: `Search: "${search}"`, clear: () => setSearch("") });
+    if (search) tags.push({ label: `"${search}"`, clear: () => setSearch("") });
+    if (filters.verifiedOnly) tags.push({ label: "140-Pt Inspected", clear: () => setF("verifiedOnly", false) });
     if (filters.make !== "All") tags.push({ label: filters.make, clear: () => setF("make", "All") });
     if (filters.type !== "All") tags.push({ label: filters.type, clear: () => setF("type", "All") });
     if (filters.fuel !== "All") tags.push({ label: filters.fuel, clear: () => setF("fuel", "All") });
     if (filters.transmission !== "All") tags.push({ label: filters.transmission, clear: () => setF("transmission", "All") });
     if (filters.location !== "All") tags.push({ label: filters.location, clear: () => setF("location", "All") });
-    if (filters.verifiedOnly) tags.push({ label: "Verified Only", clear: () => setF("verifiedOnly", false) });
     if (filters.budget !== "All") {
-      const bMap = { under_10: "Under ₹10L", "10_20": "₹10L - ₹20L", "20_plus": "₹20L+" };
+      const bMap = { under_10: "Under ₹10L", "10_20": "₹10L – ₹20L", "20_plus": "₹20L+" };
       tags.push({ label: bMap[filters.budget] || filters.budget, clear: () => setF("budget", "All") });
+    }
+    if (filters.minPrice > 5 || filters.maxPrice < 55) {
+      tags.push({ label: `₹${filters.minPrice}L – ₹${filters.maxPrice}L`, clear: () => { setF("minPrice", 5); setF("maxPrice", 55); } });
     }
     return tags;
   }, [filters, search]);
 
+  const displayedMakes = showAllBrands ? MAKES : MAKES.slice(0, 7);
+
   return (
-    <div className="browse-page page-enter">
-      {/* TOP HEADER */}
-      <div className="browse-header">
-        <div className="browse-header-inner">
-          <div>
-            <div className="page-nav-crumb">
-              <button className="top-back-pill" onClick={goBack} title="Go back to previous page">
-                <Icon name="arrowLeft" size={13} /> Back
-              </button>
-              <span className="crumb-sep">/</span>
-              <button className="crumb-link" onClick={() => navigate("home")}>Home</button>
-              <span className="crumb-sep">/</span>
-              <span className="crumb-current">All Certified Cars ({filtered.length})</span>
+    <div className="browse-page autohunt-workspace page-enter">
+      {/* AUTO.HUNT SUB-HEADER ACTION STRIP */}
+      <div className="ah-subheader">
+        <div className="ah-subheader-inner">
+          <div className="ah-sub-left">
+            <button className="top-back-pill" onClick={goBack} title="Go back">
+              <Icon name="arrowLeft" size={13} /> Back
+            </button>
+
+            {/* Segmented Mode / Quick Body Pills */}
+            <div className="ah-segmented-pills">
+              {[
+                { label: "All Cars", key: "type", val: "All" },
+                { label: "SUV", key: "type", val: "SUV" },
+                { label: "Sedan", key: "type", val: "Sedan" },
+                { label: "Hatchback", key: "type", val: "Hatchback" }
+              ].map(seg => (
+                <button
+                  key={seg.val}
+                  className={`ah-seg-btn ${filters.type === seg.val ? "active" : ""}`}
+                  onClick={() => setF("type", seg.val)}
+                >
+                  {seg.label}
+                </button>
+              ))}
             </div>
-            <h1>Certified Pre-Owned Inventory</h1>
-            <p>Every car includes 140-point inspection check, verified title, and test drive booking</p>
           </div>
 
-          <div className="browse-top-controls">
-            <div className="browse-search-box">
-              <Icon name="search" size={16} />
-              <input
-                placeholder="Search make, model, city..."
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-              />
-              {search && (
-                <button className="search-clear-btn" onClick={() => setSearch("")}>
-                  <Icon name="x" size={13} />
-                </button>
-              )}
-            </div>
+          {/* Center Search Bar */}
+          <div className="ah-sub-search">
+            <Icon name="search" size={15} />
+            <input
+              placeholder="Find car here (e.g. Creta, Swift, Thar, Automatic)..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            {search && (
+              <button className="search-clear-btn" onClick={() => setSearch("")}>
+                <Icon name="x" size={13} />
+              </button>
+            )}
+          </div>
 
+          {/* Right Controls */}
+          <div className="ah-sub-right">
             <button
               className={`filter-mobile-btn ${activeFilterTags.length > 0 ? "active" : ""}`}
               onClick={() => setFiltersOpen(o => !o)}
             >
               <Icon name="filter" size={15} />
-              Filters {activeFilterTags.length > 0 && <span className="f-count">{activeFilterTags.length}</span>}
+              Filter {activeFilterTags.length > 0 && <span className="f-count">{activeFilterTags.length}</span>}
             </button>
+
+            <div className="ah-sort-box">
+              <span>Sort by:</span>
+              <select value={sort} onChange={e => setSort(e.target.value)}>
+                {SORT_OPTIONS.map(s => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* MAIN WORKSPACE GRID */}
       <div className="browse-layout">
-        {/* SIDEBAR FILTER PANEL */}
-        <aside className={`browse-sidebar ${filtersOpen ? "open" : ""}`}>
+        {/* LEFT FILTER SIDEBAR (Auto.Hunt Style) */}
+        <aside className={`browse-sidebar ah-sidebar ${filtersOpen ? "open" : ""}`}>
           <div className="sidebar-header">
-            <span className="sidebar-title">
-              <Icon name="filter" size={16} /> Filter Inventory
-            </span>
-            {activeFilterTags.length > 0 && (
-              <button className="reset-all-btn" onClick={resetFilters}>
-                Reset All
+            <span className="sidebar-title">Filter</span>
+            <button className="reset-all-btn" onClick={resetFilters}>
+              Reset
+            </button>
+          </div>
+
+          {/* Certified / Free Test Drive Switch */}
+          <div className="ah-switch-row" onClick={() => setF("verifiedOnly", !filters.verifiedOnly)}>
+            <div className="ah-switch-info">
+              <Icon name="shield" size={15} color="#2563eb" />
+              <div>
+                <strong>140-Pt Inspected</strong>
+                <small>Free Home Test Drive</small>
+              </div>
+            </div>
+            <div className={`ah-pill-switch ${filters.verifiedOnly ? "on" : ""}`}>
+              <div className="ah-pill-knob" />
+            </div>
+          </div>
+
+          {/* Brand Checklist with Logos */}
+          <div className="filter-group">
+            <label className="fg-label">Brand</label>
+            <div className="ah-brand-list">
+              {displayedMakes.map(make => {
+                const active = filters.make === make;
+                return (
+                  <button
+                    key={make}
+                    type="button"
+                    className={`ah-brand-item ${active ? "active" : ""}`}
+                    onClick={() => setF("make", make)}
+                  >
+                    <span className="ah-brand-left">
+                      <BrandMark name={make} size={22} />
+                      <span>{make === "All" ? "All Brands" : make}</span>
+                    </span>
+                    <span className={`ah-checkbox ${active ? "checked" : ""}`}>
+                      {active && "✓"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {MAKES.length > 7 && (
+              <button
+                type="button"
+                className="ah-more-brands-btn"
+                onClick={() => setShowAllBrands(s => !s)}
+              >
+                {showAllBrands ? "Show Fewer Brands ↑" : `More Brands (${MAKES.length - 7}) ↓`}
               </button>
             )}
           </div>
 
-          {/* 140-Point Inspection Toggle */}
-          <div className="filter-group verified-toggle-group">
-            <label className="toggle-label">
-              <input
-                type="checkbox"
-                checked={filters.verifiedOnly}
-                onChange={e => setF("verifiedOnly", e.target.checked)}
-              />
-              <span className="toggle-custom" />
-              <span className="toggle-text">
-                <strong>Certified Only</strong>
-                <small>140-Point Inspected & Verified</small>
-              </span>
-            </label>
-          </div>
-
-          {/* Body Style */}
+          {/* Price Range Histogram + Slider */}
           <div className="filter-group">
-            <label className="fg-label">Body Style</label>
-            <div className="fg-chips">
-              {TYPES.map(t => (
-                <button
-                  key={t}
-                  className={`fg-chip ${filters.type === t ? "active" : ""}`}
-                  onClick={() => setF("type", t)}
-                >
-                  {t}
-                </button>
+            <div className="fg-label-row">
+              <label className="fg-label">Price Range</label>
+              <span className="fg-val-badge">₹{filters.minPrice}L – ₹{filters.maxPrice}L</span>
+            </div>
+
+            <div className="ah-histogram">
+              {histogramCounts.map(b => (
+                <div key={b.label} className="ah-hist-col" title={`${b.count} cars (${b.label})`}>
+                  <div
+                    className={`ah-hist-bar ${b.inRange ? "active" : ""}`}
+                    style={{ height: `${b.heightPct}%` }}
+                  />
+                </div>
               ))}
             </div>
-          </div>
 
-          {/* Brand / Make */}
-          <div className="filter-group">
-            <label className="fg-label">Brand / Make</label>
-            <select
-              className="sidebar-select"
-              value={filters.make}
-              onChange={e => setF("make", e.target.value)}
-            >
-              {MAKES.map(m => (
-                <option key={m} value={m}>{m === "All" ? "All Brands" : m}</option>
-              ))}
-            </select>
-          </div>
-
-          {/* Quick Budget */}
-          <div className="filter-group">
-            <label className="fg-label">Budget Segment</label>
-            <div className="fg-chips">
-              <button
-                className={`fg-chip ${filters.budget === "All" ? "active" : ""}`}
-                onClick={() => setF("budget", "All")}
-              >
-                All
-              </button>
-              <button
-                className={`fg-chip ${filters.budget === "under_10" ? "active" : ""}`}
-                onClick={() => setF("budget", "under_10")}
-              >
-                Under ₹10L
-              </button>
-              <button
-                className={`fg-chip ${filters.budget === "10_20" ? "active" : ""}`}
-                onClick={() => setF("budget", "10_20")}
-              >
-                ₹10L – ₹20L
-              </button>
-              <button
-                className={`fg-chip ${filters.budget === "20_plus" ? "active" : ""}`}
-                onClick={() => setF("budget", "20_plus")}
-              >
-                ₹20L+
-              </button>
-            </div>
-          </div>
-
-          {/* Custom Price Range in Lakhs */}
-          <div className="filter-group">
-            <label className="fg-label">Price Range (₹ Lakh)</label>
-            <div className="range-row">
+            <div className="ah-sliders-wrap">
               <input
-                className="range-input"
-                placeholder="Min Lakh"
+                type="range"
+                min="5"
+                max="50"
+                step="1"
                 value={filters.minPrice}
-                onChange={e => setF("minPrice", e.target.value)}
+                onChange={e => setF("minPrice", Math.min(Number(e.target.value), filters.maxPrice - 2))}
+                className="ah-range-slider"
+                title="Minimum Price (Lakhs)"
               />
-              <span className="range-dash">–</span>
               <input
-                className="range-input"
-                placeholder="Max Lakh"
+                type="range"
+                min="10"
+                max="55"
+                step="1"
                 value={filters.maxPrice}
-                onChange={e => setF("maxPrice", e.target.value)}
+                onChange={e => setF("maxPrice", Math.max(Number(e.target.value), filters.minPrice + 2))}
+                className="ah-range-slider"
+                title="Maximum Price (Lakhs)"
               />
+            </div>
+
+            <div className="ah-price-boxes">
+              <div className="ah-pbox">₹{filters.minPrice} Lakh</div>
+              <span>–</span>
+              <div className="ah-pbox">₹{filters.maxPrice} Lakh</div>
             </div>
           </div>
 
@@ -299,87 +343,69 @@ export default function BrowsePage() {
             </div>
           </div>
 
-          {/* Location */}
+          {/* Hub City */}
           <div className="filter-group">
-            <label className="fg-label">Location (City)</label>
+            <label className="fg-label">Inspection Hub City</label>
             <select
               className="sidebar-select"
               value={filters.location}
               onChange={e => setF("location", e.target.value)}
             >
               {LOCATIONS.map(l => (
-                <option key={l} value={l}>{l === "All" ? "All Gujarat Cities" : l}</option>
+                <option key={l} value={l}>{l === "All" ? "All Gujarat Cities" : `${l} Hub`}</option>
               ))}
             </select>
           </div>
 
-          {/* Mobile close button */}
           <button className="sidebar-close-btn" onClick={() => setFiltersOpen(false)}>
-            Apply Filters ({filtered.length} Cars)
+            Show {filtered.length} Matching Cars
           </button>
         </aside>
 
-        {/* MAIN RESULTS AREA */}
-        <main className="browse-main">
-          {/* Active Tags & Sort Bar */}
-          <div className="results-toolbar">
-            <div className="results-count">
-              Showing <strong>{filtered.length}</strong> {filtered.length === 1 ? "car" : "cars"} available
+        {/* MAIN INVENTORY RESULTS */}
+        <div className="browse-main">
+          {/* Auto.Hunt Results Count + Inline Filter Chips Bar */}
+          <div className="ah-results-header">
+            <div className="ah-results-title-wrap">
+              <h1>{filtered.length} {filtered.length === 1 ? "Car" : "Cars"} Found</h1>
+              {activeFilterTags.length > 0 && (
+                <div className="ah-inline-chips">
+                  {activeFilterTags.map((tag, i) => (
+                    <span key={i} className="ah-filter-chip">
+                      {tag.label}
+                      <button onClick={tag.clear} title="Remove filter">
+                        <Icon name="x" size={11} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="results-actions">
-              {/* Sort selector */}
-              <div className="sort-wrap">
-                <label>Sort by:</label>
-                <select value={sort} onChange={e => setSort(e.target.value)}>
-                  {SORT_OPTIONS.map(s => (
-                    <option key={s.value} value={s.value}>{s.label}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* View switch */}
-              <div className="view-switch">
-                <button
-                  className={`vs-btn ${view === "grid" ? "active" : ""}`}
-                  onClick={() => setView("grid")}
-                  title="Grid View"
-                >
-                  <Icon name="grid" size={16} />
-                </button>
-                <button
-                  className={`vs-btn ${view === "list" ? "active" : ""}`}
-                  onClick={() => setView("list")}
-                  title="List View"
-                >
-                  <Icon name="list" size={16} />
-                </button>
-              </div>
+            <div className="view-switch">
+              <button
+                className={`vs-btn ${view === "grid" ? "active" : ""}`}
+                onClick={() => setView("grid")}
+                title="Grid View"
+              >
+                <Icon name="grid" size={16} />
+              </button>
+              <button
+                className={`vs-btn ${view === "list" ? "active" : ""}`}
+                onClick={() => setView("list")}
+                title="List View"
+              >
+                <Icon name="list" size={16} />
+              </button>
             </div>
           </div>
-
-          {/* Active Filter Pills */}
-          {activeFilterTags.length > 0 && (
-            <div className="active-tags-row">
-              <span className="at-label">Active filters:</span>
-              {activeFilterTags.map((tag, i) => (
-                <span key={i} className="active-tag-pill">
-                  {tag.label}
-                  <button onClick={tag.clear} title="Remove filter">
-                    <Icon name="x" size={11} />
-                  </button>
-                </span>
-              ))}
-              <button className="at-clear-all" onClick={resetFilters}>Clear All</button>
-            </div>
-          )}
 
           {/* Cars Display Grid / List */}
           {filtered.length === 0 ? (
             <div className="browse-empty">
               <div className="be-icon">🔍</div>
               <h3>No matching cars found</h3>
-              <p>Try broadening your filters or resetting search keywords to see more vehicles.</p>
+              <p>Try expanding your price range or resetting filters to explore more certified cars.</p>
               <button className="be-reset-btn" onClick={resetFilters}>
                 Reset All Filters
               </button>
@@ -397,7 +423,7 @@ export default function BrowsePage() {
               ))}
             </div>
           )}
-        </main>
+        </div>
       </div>
     </div>
   );

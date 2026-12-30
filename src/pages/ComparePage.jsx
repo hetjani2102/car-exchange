@@ -61,7 +61,7 @@ export default function ComparePage() {
 
         {compareCars.length === 0 ? (
           <div className="compare-empty-state">
-            <div className="ces-icon">⚖️</div>
+            <div className="ces-icon"><Icon name="compare" size={38} color="#2563eb" /></div>
             <h2>No Cars Selected for Comparison</h2>
             <p>You can compare up to 3 cars at once. Browse the inventory and click "Compare Specs" on any car.</p>
             <button className="ces-browse-btn" onClick={() => navigate("browse")}>

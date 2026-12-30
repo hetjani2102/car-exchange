@@ -22,15 +22,14 @@ export default function ContactPage() {
 
   return (
     <div className="contact-page page-enter">
-      <div className="page-top-back-row" style={{ maxWidth: 1200, margin: "0 auto", padding: "16px 24px 0" }}>
-        <button className="top-back-pill" onClick={goBack} title="Go back">
-          <Icon name="arrowLeft" size={13} /> Back to Marketplace
-        </button>
-      </div>
-
       {/* HERO */}
       <div className="contact-hero">
         <div className="contact-hero-inner">
+          <div className="hero-back-wrap">
+            <button className="top-back-pill dark-pill" onClick={goBack} title="Go back">
+              <Icon name="arrowLeft" size={13} /> Back to Marketplace
+            </button>
+          </div>
           <span className="contact-tag">Direct Hub Support</span>
           <h1>We're Here to Help You Find or Sell Your Car</h1>
           <p>Have inquiries about our 140-point inspection, loan pre-approval, or booking an evaluation? Our Gujarat team is at your service.</p>

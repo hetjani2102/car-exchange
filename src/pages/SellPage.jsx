@@ -237,7 +237,7 @@ export default function SellPage() {
                 {/* Instant RTO Plate Lookup Widget */}
                 <div className="rto-lookup-box">
                   <div className="rlb-head">
-                    <span className="rlb-badge">⚡ Instant Auto-Fill</span>
+                    <span className="rlb-badge"><Icon name="zap" size={11} /> Instant Auto-Fill</span>
                     <h4>Enter Vehicle Registration Number</h4>
                     <p>Lookup government VAHAN database to instantly fetch model, year, and RTO specs.</p>
                   </div>
@@ -559,66 +559,63 @@ export default function SellPage() {
                     ← Back
                   </button>
                   <button className="btn-publish" onClick={handleSubmit}>
-                    🚀 Publish Live to Marketplace
+                    Publish Live to Marketplace →
                   </button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* LIVE CARD PREVIEW (RIGHT COLUMN) */}
+          {/* LIVE CARD PREVIEW (RIGHT COLUMN - AUTO.HUNT CARD) */}
           <div className="sell-preview-sidebar">
             <div className="sps-title">
-              <Icon name="eye" size={15} /> Real-Time Card Preview
+              <Icon name="eye" size={15} /> Real-Time Listing Preview
             </div>
             <div className="preview-card-wrap">
-              <div className="car-card">
-                <div className="cc-img-wrap">
+              <div className="pro-car-card autohunt-card">
+                <div className="ahc-header">
+                  <div className="ahc-title-col">
+                    <h3 className="ahc-title">{form.make || "Make"} {form.model || "Car Model"}</h3>
+                    <div className="ahc-subtitle">{form.year || "2023"} • {form.type} • {form.transmission}</div>
+                  </div>
+                  <span className="ahc-bookmark-btn">
+                    <Icon name="heart" size={16} />
+                  </span>
+                </div>
+
+                <div className="ahc-img-frame">
                   <img
                     src={form.image || "/images/cars/creta.jpg"}
                     alt="Preview"
-                    className="cc-img"
+                    className="ahc-img"
                     onError={(e) => {
                       e.currentTarget.src = "/images/cars/creta.jpg";
                     }}
                   />
-                  <div className="cc-badges-layer">
-                    <span className="cc-badge b-new">New Listing</span>
-                    <span className="cc-verified-badge">
-                      <Icon name="check" size={11} /> Verified
-                    </span>
-                  </div>
+                  <span className="ahc-inspect-pill">
+                    <Icon name="shield" size={11} /> 94/100
+                  </span>
                 </div>
-                <div className="cc-body">
-                  <div className="cc-meta">
-                    <span className="cc-make">{form.make || "Make"}</span>
-                    <span className="cc-year">{form.year || "2023"}</span>
+
+                <div className="ahc-meta-strip">
+                  <span>{Number(form.km || 20000).toLocaleString("en-IN")} km</span>
+                  <span className="ahc-dot">•</span>
+                  <span>{form.fuel}</span>
+                  <span className="ahc-dot">•</span>
+                  <span>{form.owners === "1" ? "1st Owner" : `${form.owners} Owners`}</span>
+                  <span className="ahc-dot">•</span>
+                  <span>{form.location}</span>
+                </div>
+
+                <div className="ahc-footer">
+                  <div className="ahc-badges-col">
+                    <span className="ahc-status-pill blue">Verified Listing</span>
                   </div>
-                  <h3 className="cc-name">{form.model || "Car Model"}</h3>
-                  <div className="cc-specs">
-                    <span className="cc-spec">
-                      <Icon name="speedometer" size={13} />
-                      {form.km ? `${(Number(form.km)/1000).toFixed(0)}k km` : "20k km"}
-                    </span>
-                    <span className="cc-spec">
-                      <Icon name="fuel" size={13} />
-                      {form.fuel}
-                    </span>
-                    <span className="cc-spec">
-                      <Icon name="gear" size={13} />
-                      {form.transmission}
-                    </span>
-                  </div>
-                  <div className="cc-footer">
-                    <div className="cc-pricing">
-                      <div className="cc-price">
-                        {form.priceLakhs ? `₹${form.priceLakhs} Lakh` : "₹14.50 Lakh"}
-                      </div>
-                      <div className="cc-emi">EMI available</div>
+                  <div className="ahc-price-col">
+                    <div className="ahc-price">
+                      {form.priceLakhs ? `₹${form.priceLakhs} Lakh` : "₹14.50 Lakh"}
                     </div>
-                    <div className="cc-loc">
-                      <Icon name="mapPin" size={12} /> {form.location}
-                    </div>
+                    <div className="ahc-emi">EMI available</div>
                   </div>
                 </div>
               </div>

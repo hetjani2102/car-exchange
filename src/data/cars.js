@@ -558,12 +558,12 @@ export const formatEMI = (price) => {
 };
 
 export const BRANDS = [
-  { name: "Toyota", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Toyota.svg", count: "140+ cars" },
-  { name: "Hyundai", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/Hyundai_Motor_Company_logo.svg", count: "210+ cars" },
-  { name: "Honda", logo: "https://upload.wikimedia.org/wikipedia/commons/7/7b/Honda_Logo.svg", count: "125+ cars" },
-  { name: "Maruti", logo: "https://upload.wikimedia.org/wikipedia/commons/1/15/Suzuki_logo_2.svg", count: "340+ cars" },
-  { name: "Tata", logo: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Tata_logo.svg", count: "180+ cars" },
-  { name: "Kia", logo: "https://upload.wikimedia.org/wikipedia/commons/4/47/KIA_logo2.svg", count: "95+ cars" },
-  { name: "BMW", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg", count: "45+ cars" },
-  { name: "Mercedes", logo: "https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg", count: "38+ cars" }
+  { name: "Toyota", short: "T", color: "#dc2626", bg: "#fef2f2", count: "140+ cars" },
+  { name: "Hyundai", short: "H", color: "#1d4ed8", bg: "#eff6ff", count: "210+ cars" },
+  { name: "Honda", short: "HD", color: "#b91c1c", bg: "#fef2f2", count: "125+ cars" },
+  { name: "Maruti", short: "MS", color: "#2563eb", bg: "#eff6ff", count: "340+ cars" },
+  { name: "Tata", short: "TA", color: "#0369a1", bg: "#f0f9ff", count: "180+ cars" },
+  { name: "Kia", short: "KIA", color: "#0f172a", bg: "#f1f5f9", count: "95+ cars" },
+  { name: "BMW", short: "BMW", color: "#0284c7", bg: "#f0f9ff", count: "45+ cars" },
+  { name: "Mercedes", short: "MB", color: "#334155", bg: "#f8fafc", count: "38+ cars" }
 ];

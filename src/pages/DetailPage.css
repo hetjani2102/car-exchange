@@ -189,6 +189,65 @@
   box-shadow: 0 0 0 2px var(--primary-light);
 }
 
+/* AMMO/AUDI STYLE BENTO FEATURE HIGHLIGHTS STRIP */
+.bento-highlights-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.bhs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.bhs-card.highlight-green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.bhs-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--muted);
+}
+
+.bhs-card.highlight-green .bhs-kicker {
+  color: #047857;
+}
+
+.bhs-val {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.bhs-card.highlight-green .bhs-val {
+  color: #059669;
+}
+
+.bhs-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (max-width: 768px) {
+  .bento-highlights-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* TABS */
 .detail-tabs {
   display: flex;

@@ -7,47 +7,47 @@
 }
 
 :root {
-  /* Brand colors */
+  /* Auto.Hunt Core Palette */
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
   --primary-light: #eff6ff;
   --primary-glow: rgba(37, 99, 235, 0.25);
-  --dark-header: #0b132b;
-  --dark-surface: #1c2541;
+  --dark-header: #14161a;
+  --dark-surface: #1e2229;
 
   /* Surfaces & Backgrounds */
-  --bg: #f8fafc;
-  --bg2: #f1f5f9;
+  --bg: #f6f7f9;
+  --bg2: #eef0f4;
   --surface: #ffffff;
-  --surface-hover: #f8fafc;
-  
+  --surface-hover: #f9fafb;
+
   /* Borders */
-  --border: #e2e8f0;
-  --border-focus: #3b82f6;
-  --border-subtle: #edf2f7;
+  --border: #e6e8ec;
+  --border-focus: #2563eb;
+  --border-subtle: #f1f3f6;
 
   /* Typography Colors */
-  --text: #0f172a;
+  --text: #11141a;
   --text2: #334155;
   --muted: #64748b;
   --light-muted: #94a3b8;
 
   /* Semantic Status Colors */
-  --green: #10b981;
+  --green: #059669;
   --green-light: #ecfdf5;
-  --orange: #f59e0b;
+  --orange: #d97706;
   --orange-light: #fffbeb;
-  --red: #ef4444;
+  --red: #dc2626;
   --red-light: #fef2f2;
-  --purple: #8b5cf6;
-  --purple-light: #f5f3ff;
+  --purple: #4f46e5;
+  --purple-light: #eef2ff;
 
   /* Layout & Sizing */
-  --radius-sm: 8px;
-  --radius: 14px;
+  --radius-sm: 10px;
+  --radius: 16px;
   --radius-lg: 20px;
   --radius-full: 9999px;
-  --nav-h: 70px;
+  --nav-h: 68px;
 
   /* Crisp Modern Shadows */
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.04), 0 1px 2px -1px rgb(0 0 0 / 0.04);
@@ -172,7 +172,7 @@ a {
 /* ANIMATIONS */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -187,9 +187,9 @@ a {
   50% { opacity: 0.4; transform: scale(0.85); }
 }
 
-.fade-up { animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.fade-in { animation: fadeIn 0.25s ease forwards; }
-.page-enter { animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.fade-up { animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.fade-in { animation: fadeIn 0.25s ease; }
+.page-enter { animation: fadeIn 0.25s ease; }
 
 /* TOAST NOTIFICATION */
 .toast-wrap {
@@ -208,7 +208,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #0f172a;
+  background: #14161a;
   color: #ffffff;
   padding: 12px 24px;
   border-radius: var(--radius-full);
@@ -237,7 +237,7 @@ a {
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(15, 23, 42, 0.95);
+  background: rgba(20, 22, 26, 0.96);
   backdrop-filter: blur(12px);
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   color: white;

@@ -4,12 +4,32 @@
 }
 
 .about-hero {
-  background: linear-gradient(135deg, #0b132b 0%, #1c2541 60%, #1e293b 100%);
+  background: radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.2) 0%, transparent 45%),
+              linear-gradient(180deg, #14161a 0%, #191d24 100%);
   color: white;
-  padding: 80px 24px;
+  padding: 40px 24px 72px;
   text-align: center;
   position: relative;
   overflow: hidden;
+}
+
+.hero-back-wrap {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 20px;
+}
+
+.top-back-pill.dark-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+}
+.top-back-pill.dark-pill svg {
+  color: #38bdf8;
+}
+.top-back-pill.dark-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 
 .about-hero-inner {
@@ -232,7 +252,7 @@
 .about-cta-box {
   max-width: 1440px;
   margin: 0 auto;
-  background: linear-gradient(135deg, #0b132b, #1e293b);
+  background: linear-gradient(180deg, #14161a 0%, #191d24 100%);
   border-radius: var(--radius-lg);
   padding: 60px 40px;
   color: white;

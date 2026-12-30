@@ -43,7 +43,7 @@ export default function SignInPage() {
       showToast("Welcome back, Arjun! 👋", "success");
       navigate("home");
       setLoading(false);
-    }, 700);
+    }, 650);
   };
 
   const handleDemo = () => {
@@ -68,177 +68,171 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="auth-root page-enter">
-      {/* LEFT SHOWCASE PANEL */}
-      <div className="auth-left">
-        {/* Brand Header */}
-        <div className="auth-top-nav">
-          <div className="auth-brand" onClick={() => navigate("home")}>
-            <div className="auth-logo-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <div className="ah-auth-shell page-enter">
+      {/* AUTO.HUNT DARK OBSIDIAN TOP BAR */}
+      <header className="ah-auth-topbar">
+        <div className="ah-atb-inner">
+          <div className="ah-atb-loc">
+            <Icon name="mapPin" size={13} color="#38bdf8" />
+            <span>Ahmedabad & 50+ Gujarat Hubs</span>
+          </div>
+
+          <div className="ah-atb-brand" onClick={handleGuest}>
+            <div className="ah-atb-mark">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
                 <circle cx="7" cy="17" r="2" />
                 <path d="M9 17h6" />
                 <circle cx="17" cy="17" r="2" />
               </svg>
             </div>
-            <span>Car<span style={{ color: "#38bdf8" }}>Exchange</span></span>
+            <span>Car<span className="ah-atb-accent">Exchange</span></span>
           </div>
 
-          <button className="auth-guest-pill" onClick={handleGuest}>
-            Explore as Guest →
+          <button className="ah-atb-guest-btn" onClick={handleGuest}>
+            Explore Inventory →
           </button>
         </div>
+      </header>
 
-        {/* Hero Copy */}
-        <div className="auth-hero-content">
-          <span className="auth-kicker">Gujarat's #1 Automotive Hub</span>
-          <h2>Direct Deals. Certified Cars. Zero Middlemen.</h2>
-          <p>
-            Sign in to book doorstep test drives, hold vehicles with 100% refundable token, and inspect verified RTO records.
-          </p>
-
-          {/* Vehicle Visual Showcase */}
-          <div className="auth-car-showcase">
-            <img
-              src="/images/cars/camry.jpg"
-              alt="Toyota Camry Hybrid"
-              className="acs-img"
-              onError={(e) => { e.currentTarget.src = "/images/cars/creta.jpg"; }}
-            />
-            <div className="acs-overlay">
-              <div className="acs-title">2022 Toyota Camry Hybrid 2.5</div>
-              <div className="acs-meta">140-Point Inspected • Ahmedabad Hub • 1st Owner</div>
+      {/* MAIN LIGHT-CANVAS AUTH WORKSPACE */}
+      <div className="ah-auth-workspace">
+        <div className="ah-auth-container">
+          {/* LEFT SHOWCASE: AUTO.HUNT PREVIEW */}
+          <div className="ah-auth-showcase">
+            <div className="ah-as-badge">
+              <Icon name="shield" size={13} /> 140-Point Technical Certification
             </div>
-          </div>
+            <h1>Find, Inspect & Reserve Certified Cars in Gujarat.</h1>
+            <p className="ah-as-sub">
+              Direct verified deals with zero brokerage, free doorstep test drives, and ₹999 refundable token holds.
+            </p>
 
-          {/* Stat Pillars */}
-          <div className="auth-stats">
-            <div className="auth-stat">
-              <span className="auth-stat-num">140-Pt</span>
-              <span className="auth-stat-label">Diagnostic Certified</span>
-            </div>
-            <div className="auth-stat">
-              <span className="auth-stat-num">7 Days</span>
-              <span className="auth-stat-label">Money-Back Trial</span>
-            </div>
-            <div className="auth-stat">
-              <span className="auth-stat-num">₹999</span>
-              <span className="auth-stat-label">Refundable Token Hold</span>
-            </div>
-            <div className="auth-stat">
-              <span className="auth-stat-num">0%</span>
-              <span className="auth-stat-label">Hidden Brokerage</span>
-            </div>
-          </div>
-        </div>
+            {/* Preview Auto.Hunt Cards */}
+            <div className="ah-as-cards-preview">
+              <div className="ah-mini-card">
+                <div className="ahmc-top">
+                  <div>
+                    <strong>Toyota Camry Hybrid</strong>
+                    <span>2022 • Sedan • Automatic</span>
+                  </div>
+                  <span className="ahmc-score">98/100</span>
+                </div>
+                <img src="/images/cars/camry.jpg" alt="Toyota Camry" className="ahmc-img" />
+                <div className="ahmc-foot">
+                  <span className="ahmc-pill blue">Free Test Drive</span>
+                  <strong>₹24.50 Lakh</strong>
+                </div>
+              </div>
 
-        <div className="auth-footer-note">
-          Serving Ahmedabad • Surat • Vadodara • Rajkot • Anand • Bharuch
-        </div>
-      </div>
-
-      {/* RIGHT AUTH CARD PANEL */}
-      <div className="auth-right">
-        <div className="auth-card">
-          {/* Back to Marketplace Link */}
-          <div className="auth-card-top-nav">
-            <button className="auth-back-link" onClick={handleGuest}>
-              <Icon name="arrowLeft" size={14} /> Back to Marketplace
-            </button>
-            <span className="auth-step-pill">Sign In / Gateway</span>
-          </div>
-
-          <div className="auth-header">
-            <h1>Welcome Back</h1>
-            <p>Enter your details or use instant 1-click demo access</p>
-          </div>
-
-          {/* 1-Click Instant Demo Access */}
-          <div className="demo-login-box">
-            <div className="dlb-left">
-              <span className="dlb-bolt">⚡</span>
-              <div>
-                <strong>Instant Demo Access</strong>
-                <p>Login as verified buyer (Arjun Patel)</p>
+              <div className="ah-mini-card">
+                <div className="ahmc-top">
+                  <div>
+                    <strong>Hyundai Creta SX(O)</strong>
+                    <span>2023 • SUV • Automatic</span>
+                  </div>
+                  <span className="ahmc-score">99/100</span>
+                </div>
+                <img src="/images/cars/creta.jpg" alt="Hyundai Creta" className="ahmc-img" />
+                <div className="ahmc-foot">
+                  <span className="ahmc-pill mint">140-Pt Certified</span>
+                  <strong>₹18.50 Lakh</strong>
+                </div>
               </div>
             </div>
-            <button type="button" className="dlb-btn" onClick={handleDemo} disabled={loading}>
-              1-Click Sign In
-            </button>
+
+            <div className="ah-as-metrics">
+              <div><strong>16+</strong><span>Live Vehicles</span></div>
+              <div><strong>8,400+</strong><span>Verified Buyers</span></div>
+              <div><strong>7 Days</strong><span>Money-Back Trial</span></div>
+              <div><strong>0%</strong><span>Commission Fee</span></div>
+            </div>
           </div>
 
-          <div className="auth-divider">
-            <span>or sign in with email</span>
-          </div>
-
-          <form onSubmit={handleSubmit} className="auth-form">
-            <div className={`auth-field ${errors.email ? "has-error" : ""}`}>
-              <label>Email Address</label>
-              <div className="auth-input-wrap">
-                <Icon name="mail" size={16} />
-                <input
-                  type="email"
-                  placeholder="e.g. arjun.patel@gmail.com"
-                  value={form.email}
-                  onChange={e => set("email", e.target.value)}
-                  autoComplete="email"
-                />
-              </div>
-              {errors.email && <span className="field-error">{errors.email}</span>}
+          {/* RIGHT FORM CARD */}
+          <div className="ah-auth-card">
+            {/* Segmented Mode Switcher (Sign In / Register) */}
+            <div className="ah-auth-tabs">
+              <button className="ah-auth-tab active" type="button">
+                Sign In
+              </button>
+              <button className="ah-auth-tab" type="button" onClick={() => navigate("register")}>
+                Create Account
+              </button>
             </div>
 
-            <div className={`auth-field ${errors.password ? "has-error" : ""}`}>
-              <div className="auth-field-row">
-                <label>Password</label>
-                <button
-                  type="button"
-                  className="forgot-link"
-                  onClick={() => showToast("Password reset link sent to your email!", "default")}
-                >
-                  Forgot?
-                </button>
-              </div>
-              <div className="auth-input-wrap">
-                <Icon name="lock" size={16} />
-                <input
-                  type={showPass ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={form.password}
-                  onChange={e => set("password", e.target.value)}
-                  autoComplete="current-password"
-                />
-                <button type="button" className="toggle-pass" onClick={() => setShowPass(s => !s)}>
-                  <Icon name={showPass ? "eyeOff" : "eye"} size={16} />
-                </button>
-              </div>
-              {errors.password && <span className="field-error">{errors.password}</span>}
+            <div className="ah-auth-head">
+              <h2>Welcome back</h2>
+              <p>Sign in to manage test drives, saved cars & ₹999 holds</p>
             </div>
 
-            <button type="submit" className={`auth-submit ${loading ? "loading" : ""}`} disabled={loading}>
-              {loading ? (
-                <>
-                  <span className="spinner" /> Signing in to CarExchange…
-                </>
-              ) : (
-                "Sign In to Your Account →"
-              )}
-            </button>
-          </form>
+            {/* Instant 1-Click Demo Banner */}
+            <div className="ah-demo-banner">
+              <div className="ahdb-text">
+                <strong><Icon name="zap" size={13} color="#2563eb" /> Instant Demo Mode</strong>
+                <span>Sign in immediately as Arjun Patel</span>
+              </div>
+              <button type="button" className="ahdb-btn" onClick={handleDemo} disabled={loading}>
+                1-Click Login
+              </button>
+            </div>
 
-          {/* Quick guest bypass */}
-          <div className="guest-bypass-box">
-            <button type="button" className="guest-bypass-btn" onClick={handleGuest}>
-              Continue as Guest (Browse All Cars Without Login) →
+            <div className="ah-auth-divider">
+              <span>or continue with email</span>
+            </div>
+
+            <form onSubmit={handleSubmit} className="ah-auth-form">
+              <div className={`ah-field ${errors.email ? "has-error" : ""}`}>
+                <label>Email Address</label>
+                <div className="ah-input-box">
+                  <Icon name="mail" size={16} />
+                  <input
+                    type="email"
+                    placeholder="arjun.patel@gmail.com"
+                    value={form.email}
+                    onChange={e => set("email", e.target.value)}
+                    autoComplete="email"
+                  />
+                </div>
+                {errors.email && <span className="ah-err">{errors.email}</span>}
+              </div>
+
+              <div className={`ah-field ${errors.password ? "has-error" : ""}`}>
+                <div className="ah-field-top">
+                  <label>Password</label>
+                  <button
+                    type="button"
+                    className="ah-forgot-btn"
+                    onClick={() => showToast("Password reset link sent to your email!", "default")}
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="ah-input-box">
+                  <Icon name="lock" size={16} />
+                  <input
+                    type={showPass ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={form.password}
+                    onChange={e => set("password", e.target.value)}
+                    autoComplete="current-password"
+                  />
+                  <button type="button" className="ah-eye-btn" onClick={() => setShowPass(s => !s)}>
+                    <Icon name={showPass ? "eyeOff" : "eye"} size={16} />
+                  </button>
+                </div>
+                {errors.password && <span className="ah-err">{errors.password}</span>}
+              </div>
+
+              <button type="submit" className="ah-submit-btn" disabled={loading}>
+                {loading ? <><span className="ah-spinner" /> Signing In…</> : "Sign In to CarExchange →"}
+              </button>
+            </form>
+
+            <button type="button" className="ah-guest-continue-btn" onClick={handleGuest}>
+              Continue as Guest (Browse Cars Without Login) →
             </button>
           </div>
-
-          <p className="auth-switch">
-            New to CarExchange?{" "}
-            <button type="button" onClick={() => navigate("register")}>
-              Create a free account
-            </button>
-          </p>
         </div>
       </div>
     </div>

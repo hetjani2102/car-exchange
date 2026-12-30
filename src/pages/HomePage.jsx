@@ -1,11 +1,11 @@
 import { useState, useMemo } from "react";
 import { useApp } from "../context/AppContext";
-import { BRANDS, formatPrice, formatEMI } from "../data/cars";
+import { BRANDS, formatPrice } from "../data/cars";
 import { CarCard } from "../components/CarCard";
+import BrandMark from "../components/BrandMark";
 import Icon from "../components/Icon";
 import "./HomePage.css";
 
-// Interactive Valuation Model Base Data
 const VALUATION_DATA = {
   Maruti: { base: 650000, depYear: 40000 },
   Hyundai: { base: 950000, depYear: 60000 },
@@ -58,26 +58,30 @@ const INSPECTION_ZONES = [
 export default function HomePage() {
   const { cars, navigate, setBrowseFilters } = useApp();
 
-  // Tabbed Console State: 'buy' | 'valuation' | 'emi'
+  // Search Console Mode
   const [activeTab, setActiveTab] = useState("buy");
 
-  // Buy Console Filters
+  // Buy Filters
+  const [keyword, setKeyword] = useState("");
   const [selectedBodyType, setSelectedBodyType] = useState("All");
   const [selectedBudget, setSelectedBudget] = useState("All");
   const [selectedBrand, setSelectedBrand] = useState("All");
 
-  // Valuation Tool State
+  // Valuation Calculator
   const [valBrand, setValBrand] = useState("Hyundai");
   const [valYear, setValYear] = useState(2021);
   const [valKm, setValKm] = useState(35000);
   const [valTrans, setValTrans] = useState("Automatic");
 
-  // Inspection Blueprint State
+  // Inspection Tab
   const [activeZone, setActiveZone] = useState(INSPECTION_ZONES[0]);
 
-  // Filtered Count for Console
   const matchingCount = useMemo(() => {
     return cars.filter(c => {
+      if (keyword) {
+        const txt = `${c.make} ${c.model} ${c.location} ${c.fuel}`.toLowerCase();
+        if (!txt.includes(keyword.toLowerCase())) return false;
+      }
       if (selectedBodyType !== "All" && c.type !== selectedBodyType) return false;
       if (selectedBrand !== "All" && c.make !== selectedBrand) return false;
       if (selectedBudget === "under_10" && c.price > 1000000) return false;
@@ -85,13 +89,12 @@ export default function HomePage() {
       if (selectedBudget === "20_plus" && c.price < 2000000) return false;
       return true;
     }).length;
-  }, [cars, selectedBodyType, selectedBrand, selectedBudget]);
+  }, [cars, keyword, selectedBodyType, selectedBrand, selectedBudget]);
 
-  // Live Valuation Calculator
   const estimatedValuation = useMemo(() => {
     const config = VALUATION_DATA[valBrand] || { base: 900000, depYear: 50000 };
     const age = 2025 - valYear;
-    let base = config.base - (age * config.depYear);
+    let base = config.base - age * config.depYear;
     if (valTrans === "Automatic") base += 60000;
     const kmDep = (valKm / 10000) * 18000;
     base = Math.max(300000, base - kmDep);
@@ -100,9 +103,11 @@ export default function HomePage() {
     return { low, high };
   }, [valBrand, valYear, valKm, valTrans]);
 
-  const handleLaunchBrowse = () => {
+  const handleLaunchBrowse = (e) => {
+    if (e) e.preventDefault();
     setBrowseFilters(prev => ({
       ...prev,
+      search: keyword,
       type: selectedBodyType,
       budget: selectedBudget,
       make: selectedBrand
@@ -115,314 +120,256 @@ export default function HomePage() {
     navigate("browse");
   };
 
-  const hotDeals = cars.filter(c => c.badge === "Hot Deal" || c.badge === "Featured").slice(0, 4);
+  const featuredCars = cars.filter(c => c.badge === "Hot Deal" || c.badge === "Featured").slice(0, 4);
   const suvs = cars.filter(c => c.type === "SUV").slice(0, 4);
   const commuters = cars.filter(c => c.fuel === "Electric" || c.type === "Hatchback").slice(0, 4);
+  const heroCar = cars[8] || cars[0];
 
   return (
-    <div className="home-commercial page-enter">
-      {/* SECTION 1: PRODUCT SEARCH CONSOLE (CLEAN & POWERFUL) */}
-      <section className="search-console-hero">
-        <div className="sch-inner">
-          {/* High-Impact Hero Headline */}
-          <div className="hero-branding-intro">
-            <div className="hbi-tag">
-              <span className="hbi-dot" /> Verified Gujarat Hub Network (50+ Cities)
-            </div>
-            <h1>Buy & Sell Certified Pre-Owned Cars with Confidence</h1>
-            <p>
-              Experience 140-point technical certification, 7-day money-back guarantee, free doorstep test drives, and 100% refundable token hold.
-            </p>
-            <div className="hbi-trust-badges">
-              <span>✓ 140-Point Rigorous Check</span>
-              <span>✓ 7-Day Money Back</span>
-              <span>✓ ₹999 Refundable Hold</span>
-              <span>✓ 1-Year Engine Warranty</span>
-              <span>✓ Free RC Transfer</span>
-            </div>
-          </div>
+    <div className="ah-home page-enter">
+      {/* SECTION 1: AEVUM-INSPIRED ATMOSPHERIC HERO + OVERLAPPING FLOATING SEARCH BAR */}
+      <section className="ah-hero">
+        <div className="ah-hero-inner">
+          <div className="ah-hero-grid">
+            <div className="ah-hero-copy">
+              <div className="ah-hero-kicker">
+                <span className="ah-pulse-dot" />
+                <span>Gujarat Certified Auto Marketplace</span>
+              </div>
+              <h1>Find Your Next Certified Car.</h1>
+              <p>
+                Transparent direct-owner deals across 50+ Gujarat cities. Every vehicle passes a 140-point diagnostic inspection with a 7-day return guarantee.
+              </p>
 
-          <div className="sch-card">
-            {/* Console Mode Tabs */}
-            <div className="sch-tabs">
-              <button
-                className={`sch-tab ${activeTab === "buy" ? "active" : ""}`}
-                onClick={() => setActiveTab("buy")}
-              >
-                <Icon name="search" size={15} /> Buy Certified Used Car
-              </button>
-              <button
-                className={`sch-tab ${activeTab === "valuation" ? "active" : ""}`}
-                onClick={() => setActiveTab("valuation")}
-              >
-                <Icon name="trending" size={15} /> Instant Car Valuation
-              </button>
-              <button
-                className={`sch-tab ${activeTab === "sell" ? "active" : ""}`}
-                onClick={() => navigate("sell")}
-              >
-                <Icon name="plus" size={15} /> Sell Your Car Free
-              </button>
-            </div>
-
-            {/* TAB 1: BUY CAR CONSOLE */}
-            {activeTab === "buy" && (
-              <div className="sch-body fade-in">
-                {/* Visual Body Style Selectors */}
-                <div className="sch-body-types-row">
-                  <div className="sbtr-title">Select Body Style:</div>
-                  <div className="sbtr-pills">
-                    {[
-                      { id: "All", label: "All Body Types", icon: "🚗" },
-                      { id: "SUV", label: "SUV & 4x4", icon: "🚙" },
-                      { id: "Sedan", label: "Sedan", icon: "🚘" },
-                      { id: "Hatchback", label: "Hatchback", icon: "🚗" }
-                    ].map(b => (
-                      <button
-                        key={b.id}
-                        className={`sbtr-pill ${selectedBodyType === b.id ? "active" : ""}`}
-                        onClick={() => setSelectedBodyType(b.id)}
-                      >
-                        <span className="sbtr-icon">{b.icon}</span>
-                        <span>{b.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className="ah-hero-stats">
+                <div>
+                  <strong>140-Point</strong>
+                  <span>Technical Check</span>
                 </div>
-
-                {/* Filters Grid */}
-                <div className="sch-filters-grid">
-                  {/* Budget Segment */}
-                  <div className="sch-field">
-                    <label>Budget Segment</label>
-                    <select
-                      value={selectedBudget}
-                      onChange={e => setSelectedBudget(e.target.value)}
-                    >
-                      <option value="All">Any Budget</option>
-                      <option value="under_10">Under ₹10 Lakh</option>
-                      <option value="10_20">₹10 Lakh – ₹20 Lakh</option>
-                      <option value="20_plus">₹20 Lakh & Above</option>
-                    </select>
-                  </div>
-
-                  {/* Manufacturer */}
-                  <div className="sch-field">
-                    <label>Preferred Manufacturer</label>
-                    <select
-                      value={selectedBrand}
-                      onChange={e => setSelectedBrand(e.target.value)}
-                    >
-                      <option value="All">All Manufacturers</option>
-                      {BRANDS.map(b => (
-                        <option key={b.name} value={b.name}>{b.name}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Hub / Location */}
-                  <div className="sch-field">
-                    <label>Hub Location</label>
-                    <div className="sch-static-city">
-                      <Icon name="mapPin" size={14} /> Gujarat (Doorstep Test Drive)
-                    </div>
-                  </div>
-
-                  {/* Main Action Button */}
-                  <button className="sch-cta-btn" onClick={handleLaunchBrowse}>
-                    Show {matchingCount} Certified Cars →
-                  </button>
+                <span className="ah-stat-divider" />
+                <div>
+                  <strong>₹999 Hold</strong>
+                  <span>100% Refundable</span>
                 </div>
-
-                {/* Quick Trust Bar Inside Hero */}
-                <div className="sch-trust-strip">
-                  <div className="sts-item">
-                    <Icon name="shield" size={14} color="#059669" />
-                    <span><strong>140-Point Technical Check</strong> on all vehicles</span>
-                  </div>
-                  <div className="sts-item">
-                    <Icon name="check" size={14} color="#059669" />
-                    <span><strong>7-Day Return Guarantee</strong> (100% money back)</span>
-                  </div>
-                  <div className="sts-item">
-                    <Icon name="award" size={14} color="#059669" />
-                    <span><strong>Zero Brokerage</strong> • Direct owner price</span>
-                  </div>
+                <span className="ah-stat-divider" />
+                <div>
+                  <strong>0% Fee</strong>
+                  <span>Direct Pricing</span>
                 </div>
               </div>
-            )}
+            </div>
 
-            {/* TAB 2: INSTANT CAR VALUATION (INTERACTIVE WIDGET) */}
-            {activeTab === "valuation" && (
-              <div className="sch-body fade-in">
-                <div className="val-tool-grid">
-                  <div className="val-inputs">
-                    <div className="val-inputs-title">
-                      <h3>Instant Gujarat Market Value Calculator</h3>
-                      <p>Real-time algorithm calculating fair resale price based on 8,000+ local transactions.</p>
-                    </div>
-
-                    <div className="val-form-row">
-                      <div className="sch-field">
-                        <label>Brand</label>
-                        <select value={valBrand} onChange={e => setValBrand(e.target.value)}>
-                          {Object.keys(VALUATION_DATA).map(m => (
-                            <option key={m} value={m}>{m}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="sch-field">
-                        <label>Registration Year</label>
-                        <select value={valYear} onChange={e => setValYear(Number(e.target.value))}>
-                          {[2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].map(y => (
-                            <option key={y} value={y}>{y}</option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="sch-field">
-                        <label>Transmission</label>
-                        <select value={valTrans} onChange={e => setValTrans(e.target.value)}>
-                          <option value="Automatic">Automatic</option>
-                          <option value="Manual">Manual</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div className="val-slider-wrap">
-                      <div className="vsw-head">
-                        <label>Approximate Odometer Reading</label>
-                        <span>{valKm.toLocaleString("en-IN")} km</span>
-                      </div>
-                      <input
-                        type="range"
-                        min="5000"
-                        max="90000"
-                        step="5000"
-                        value={valKm}
-                        onChange={e => setValKm(Number(e.target.value))}
-                        className="val-slider"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="val-result-box">
-                    <span className="vrb-tag">Estimated Resale Value</span>
-                    <div className="vrb-price-range">
-                      ₹{(estimatedValuation.low / 100000).toFixed(2)}L – ₹{(estimatedValuation.high / 100000).toFixed(2)}L
-                    </div>
-                    <p className="vrb-sub">
-                      For a {valYear} {valBrand} ({valTrans}) with {valKm.toLocaleString("en-IN")} km in Gujarat.
-                    </p>
-                    <button className="vrb-btn" onClick={() => navigate("sell")}>
-                      Sell at this Price in 24 Hours →
-                    </button>
-                  </div>
+            <div className="ah-hero-visual" onClick={() => navigate("detail", heroCar)}>
+              <img
+                src={heroCar?.image || "/images/cars/bmw3.jpg"}
+                alt={`${heroCar?.year} ${heroCar?.make} ${heroCar?.model}`}
+                className="ah-hv-img"
+              />
+              <div className="ah-hv-card">
+                <div>
+                  <span className="ah-hv-tag">
+                    <Icon name="shield" size={11} /> {heroCar?.inspectionScore || 99}/100 Certified
+                  </span>
+                  <strong>{heroCar?.year} {heroCar?.make} {heroCar?.model}</strong>
+                  <small>{heroCar?.location} · {heroCar?.transmission} · {heroCar?.fuel}</small>
                 </div>
+                <div className="ah-hv-price">{formatPrice(heroCar?.price || 4200000)}</div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 2: SHELF 1 — PRICE DROPS & HOT DEALS */}
-      <section className="portal-shelf-section">
-        <div className="pss-inner">
-          <div className="pss-header">
-            <div>
-              <span className="pss-badge red">🔥 Price Drop Deals</span>
-              <h2>Hot Deals in Gujarat Today</h2>
-              <p>Certified cars priced below current market valuation with guaranteed RC clearance.</p>
+      {/* FLOATING SEARCH & VALUATION BAR (Fits cleanly above the fold) */}
+      <section className="ah-floating-console-wrap">
+        <div className="ah-console-card">
+          {/* Top Compact Mode Tabs */}
+          <div className="ah-console-top">
+            <div className="ah-console-tabs">
+              <button
+                className={`ah-ctab ${activeTab === "buy" ? "active" : ""}`}
+                onClick={() => setActiveTab("buy")}
+              >
+                <Icon name="search" size={14} /> Buy Certified Car
+              </button>
+              <button
+                className={`ah-ctab ${activeTab === "valuation" ? "active" : ""}`}
+                onClick={() => setActiveTab("valuation")}
+              >
+                <Icon name="trending" size={14} /> Instant Valuation
+              </button>
+              <button className="ah-ctab" onClick={() => navigate("sell")}>
+                <Icon name="plus" size={14} /> Sell Your Car
+              </button>
             </div>
-            <button className="pss-view-all" onClick={() => navigate("browse")}>
-              View All 16 Cars <Icon name="arrowRight" size={14} />
+
+            {activeTab === "buy" && (
+              <div className="ah-body-chips">
+                {["All", "SUV", "Sedan", "Hatchback"].map(b => (
+                  <button
+                    key={b}
+                    className={`ah-bchip ${selectedBodyType === b ? "active" : ""}`}
+                    onClick={() => setSelectedBodyType(b)}
+                  >
+                    {b === "All" ? "All Types" : b}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Tab 1: Compact Single-Row Filter Bar */}
+          {activeTab === "buy" && (
+            <form className="ah-console-bar" onSubmit={handleLaunchBrowse}>
+              <div className="ah-cb-field wide">
+                <label>Search Model or City</label>
+                <input
+                  type="text"
+                  placeholder="Creta, Camry, Thar, Ahmedabad..."
+                  value={keyword}
+                  onChange={e => setKeyword(e.target.value)}
+                />
+              </div>
+
+              <div className="ah-cb-sep" />
+
+              <div className="ah-cb-field">
+                <label>Manufacturer</label>
+                <select value={selectedBrand} onChange={e => setSelectedBrand(e.target.value)}>
+                  <option value="All">All Brands</option>
+                  {BRANDS.map(b => (
+                    <option key={b.name} value={b.name}>{b.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="ah-cb-sep" />
+
+              <div className="ah-cb-field">
+                <label>Budget</label>
+                <select value={selectedBudget} onChange={e => setSelectedBudget(e.target.value)}>
+                  <option value="All">Any Budget</option>
+                  <option value="under_10">Under ₹10 Lakh</option>
+                  <option value="10_20">₹10 Lakh – ₹20 Lakh</option>
+                  <option value="20_plus">₹20 Lakh & Above</option>
+                </select>
+              </div>
+
+              <button type="submit" className="ah-cb-submit">
+                Show {matchingCount} Cars <Icon name="arrowRight" size={14} />
+              </button>
+            </form>
+          )}
+
+          {/* Tab 2: Instant Valuation */}
+          {activeTab === "valuation" && (
+            <div className="ah-val-panel fade-in">
+              <div className="ah-val-inputs">
+                <div className="ah-cb-field">
+                  <label>Brand</label>
+                  <select value={valBrand} onChange={e => setValBrand(e.target.value)}>
+                    {Object.keys(VALUATION_DATA).map(m => <option key={m} value={m}>{m}</option>)}
+                  </select>
+                </div>
+                <div className="ah-cb-field">
+                  <label>Year</label>
+                  <select value={valYear} onChange={e => setValYear(Number(e.target.value))}>
+                    {[2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017].map(y => <option key={y} value={y}>{y}</option>)}
+                  </select>
+                </div>
+                <div className="ah-cb-field">
+                  <label>Transmission</label>
+                  <select value={valTrans} onChange={e => setValTrans(e.target.value)}>
+                    <option value="Automatic">Automatic</option>
+                    <option value="Manual">Manual</option>
+                  </select>
+                </div>
+                <div className="ah-val-km">
+                  <div className="ah-vk-head">
+                    <label>Odometer</label>
+                    <span>{valKm.toLocaleString("en-IN")} km</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="5000"
+                    max="90000"
+                    step="5000"
+                    value={valKm}
+                    onChange={e => setValKm(Number(e.target.value))}
+                  />
+                </div>
+              </div>
+
+              <div className="ah-val-output">
+                <span>Estimated Market Value</span>
+                <strong>₹{(estimatedValuation.low / 100000).toFixed(2)}L – ₹{(estimatedValuation.high / 100000).toFixed(2)}L</strong>
+                <button onClick={() => navigate("sell")}>
+                  Sell at This Price →
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* SECTION 2: CLEAN MANUFACTURER LOGO STRIP */}
+      <section className="ah-brands-strip">
+        <div className="ah-section-inner">
+          <div className="ah-brands-grid">
+            {BRANDS.map(brand => (
+              <button
+                key={brand.name}
+                className="ah-brand-tile"
+                onClick={() => handleBrandSelect(brand.name)}
+              >
+                <div className="ah-bt-icon">
+                  <BrandMark name={brand.name} size={28} />
+                </div>
+                <strong>{brand.name}</strong>
+                <span>{brand.count}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: FEATURED & HOT DEALS */}
+      <section className="ah-shelf">
+        <div className="ah-section-inner">
+          <div className="ah-shelf-head">
+            <div>
+              <span className="ah-kicker">Featured Inventory</span>
+              <h2>Hot Deals Across Gujarat</h2>
+              <p>Inspected vehicles priced below market valuation with instant RC transfer.</p>
+            </div>
+            <button className="ah-view-all" onClick={() => navigate("browse")}>
+              View All {cars.length} Cars <Icon name="arrowRight" size={14} />
             </button>
           </div>
 
-          <div className="pro-cars-grid">
-            {hotDeals.map(car => (
+          <div className="ah-cars-grid">
+            {featuredCars.map(car => (
               <CarCard key={car.id} car={car} />
             ))}
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: INTERACTIVE 140-POINT DIAGNOSTIC SCANNER BLUEPRINT */}
-      <section className="inspection-blueprint-section">
-        <div className="ibs-inner">
-          <div className="ibs-header">
-            <span className="pss-badge blue">Technical Transparency</span>
-            <h2>Our 140-Point Inspection Blueprint</h2>
-            <p>Every certified vehicle passes a rigorous 5-stage mechanical and unibody diagnostic scan before listing.</p>
-          </div>
-
-          <div className="blueprint-container">
-            {/* Zone Selector Nav */}
-            <div className="blueprint-zone-nav">
-              {INSPECTION_ZONES.map(zone => (
-                <button
-                  key={zone.id}
-                  className={`bzn-btn ${activeZone.id === zone.id ? "active" : ""}`}
-                  onClick={() => setActiveZone(zone)}
-                >
-                  <Icon name={zone.icon} size={16} />
-                  <div className="bzn-text">
-                    <strong>{zone.title}</strong>
-                    <span>{zone.points} Critical Checks</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-
-            {/* Diagnostic Details Pane */}
-            <div className="blueprint-details-pane">
-              <div className="bdp-head">
-                <div className="bdp-title-wrap">
-                  <Icon name={activeZone.icon} size={22} color="#059669" />
-                  <div>
-                    <h3>{activeZone.title}</h3>
-                    <span>Rigorous benchmark tests performed by ASE certified automotive inspectors</span>
-                  </div>
-                </div>
-                <div className="bdp-score-pill">
-                  {activeZone.points}/{activeZone.points} Passed
-                </div>
-              </div>
-
-              <div className="bdp-checks-grid">
-                {activeZone.tests.map((test, idx) => (
-                  <div key={idx} className="bdp-check-item">
-                    <span className="bdp-check-icon">✓</span>
-                    <span>{test}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="bdp-guarantee-note">
-                <Icon name="shield" size={16} />
-                <span>If any covered part fails within 6 months or 10,000 km, we repair it under our CarExchange Warranty.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: SHELF 2 — TOP RATED SUVS */}
-      <section className="portal-shelf-section bg-light">
-        <div className="pss-inner">
-          <div className="pss-header">
+      {/* SECTION 4: TOP SUVS */}
+      <section className="ah-shelf surface">
+        <div className="ah-section-inner">
+          <div className="ah-shelf-head">
             <div>
-              <span className="pss-badge green">🚙 High Ground Clearance</span>
-              <h2>Top-Rated SUVs for Gujarat Highways</h2>
-              <p>Spacious, rugged, and road-trip ready. Thar, Creta, Seltos, and Hector.</p>
+              <span className="ah-kicker">High Ground Clearance</span>
+              <h2>Popular SUVs & 4x4s</h2>
+              <p>Highway-ready SUVs with verified service logs and warranty coverage.</p>
             </div>
-            <button className="pss-view-all" onClick={() => { setBrowseFilters(p => ({ ...p, type: "SUV" })); navigate("browse"); }}>
-              See All SUVs <Icon name="arrowRight" size={14} />
+            <button className="ah-view-all" onClick={() => { setBrowseFilters(p => ({ ...p, type: "SUV" })); navigate("browse"); }}>
+              Browse All SUVs <Icon name="arrowRight" size={14} />
             </button>
           </div>
 
-          <div className="pro-cars-grid">
+          <div className="ah-cars-grid">
             {suvs.map(car => (
               <CarCard key={car.id} car={car} />
             ))}
@@ -430,137 +377,82 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 5: BROWSE BY BRAND GRID */}
-      <section className="portal-shelf-section">
-        <div className="pss-inner">
-          <div className="pss-header">
+      {/* SECTION 5: 140-POINT INSPECTION BLUEPRINT */}
+      <section className="ah-shelf">
+        <div className="ah-section-inner">
+          <div className="ah-shelf-head">
             <div>
-              <span className="pss-badge">Official Hub Partners</span>
-              <h2>Shop by Manufacturer</h2>
+              <span className="ah-kicker">Technical Transparency</span>
+              <h2>140-Point Diagnostic Standard</h2>
+              <p>Every listed vehicle passes a 5-stage mechanical and body-frame audit.</p>
             </div>
-            <button className="pss-view-all" onClick={() => navigate("browse")}>
-              All Manufacturers <Icon name="arrowRight" size={14} />
+            <button className="ah-view-all" onClick={() => navigate("about")}>
+              Inspection Methodology <Icon name="arrowRight" size={14} />
             </button>
           </div>
 
-          <div className="brand-logo-grid">
-            {BRANDS.map(brand => (
-              <div
-                key={brand.name}
-                className="blg-card"
-                onClick={() => handleBrandSelect(brand.name)}
-              >
-                <div className="blg-logo-box">
-                  <img src={brand.logo} alt={brand.name} />
+          <div className="ah-blueprint-card">
+            <div className="ah-bp-nav">
+              {INSPECTION_ZONES.map(zone => (
+                <button
+                  key={zone.id}
+                  className={`ah-bp-tab ${activeZone.id === zone.id ? "active" : ""}`}
+                  onClick={() => setActiveZone(zone)}
+                >
+                  <Icon name={zone.icon} size={16} />
+                  <div>
+                    <strong>{zone.title}</strong>
+                    <span>{zone.points} Checkpoints</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="ah-bp-pane">
+              <div className="ah-bp-pane-head">
+                <div>
+                  <h3>{activeZone.title}</h3>
+                  <p>Performed by certified automotive engineers prior to listing approval.</p>
                 </div>
-                <strong>{brand.name}</strong>
-                <span>{brand.count}</span>
+                <span className="ah-bp-pass">{activeZone.points}/{activeZone.points} Passed</span>
               </div>
-            ))}
+
+              <div className="ah-bp-checks">
+                {activeZone.tests.map((test, idx) => (
+                  <div key={idx} className="ah-bp-check">
+                    <Icon name="check" size={14} color="#059669" />
+                    <span>{test}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="ah-bp-note">
+                <Icon name="shield" size={15} color="#059669" />
+                <span>Covered by our 6-month / 10,000 km Engine & Transmission Warranty.</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 6: SHELF 3 — CITY COMMUTERS & EVS */}
-      <section className="portal-shelf-section bg-light">
-        <div className="pss-inner">
-          <div className="pss-header">
+      {/* SECTION 6: ELECTRIC & HIGH-MILEAGE COMMUTERS */}
+      <section className="ah-shelf surface">
+        <div className="ah-section-inner">
+          <div className="ah-shelf-head">
             <div>
-              <span className="pss-badge purple">⚡ Eco & City Commuters</span>
-              <h2>Electric & High-Mileage Cars</h2>
-              <p>Up to 23+ km/l and zero-emission electric vehicles with home charging kits.</p>
+              <span className="ah-kicker">Eco & City Commuters</span>
+              <h2>Electric & High-Efficiency Cars</h2>
+              <p>Zero-emission EVs and fuel-efficient hatchbacks inspected for daily driving.</p>
             </div>
-            <button className="pss-view-all" onClick={() => navigate("browse")}>
-              Browse Commuters <Icon name="arrowRight" size={14} />
+            <button className="ah-view-all" onClick={() => navigate("browse")}>
+              Explore Inventory <Icon name="arrowRight" size={14} />
             </button>
           </div>
 
-          <div className="pro-cars-grid">
+          <div className="ah-cars-grid">
             {commuters.map(car => (
               <CarCard key={car.id} car={car} />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 7: REAL REGIONAL HUBS & RTO DESK */}
-      <section className="portal-shelf-section">
-        <div className="pss-inner">
-          <div className="hubs-feature-grid">
-            <div className="hfg-content">
-              <span className="pss-badge green">Doorstep Service Across Gujarat</span>
-              <h2>Buy From Anywhere. We Deliver to Your Driveway.</h2>
-              <p>
-                From SG Highway in Ahmedabad to Ring Road in Surat and Alkapuri in Vadodara, our regional delivery trucks bring your certified car directly to your doorstep with all original RTO documentation.
-              </p>
-
-              <div className="hfg-points">
-                <div className="hfg-point">
-                  <div className="hfg-point-num">01</div>
-                  <div>
-                    <strong>Choose Your Car Online</strong>
-                    <p>Review 140-point inspection report, service logs, and high-res photos.</p>
-                  </div>
-                </div>
-
-                <div className="hfg-point">
-                  <div className="hfg-point-num">02</div>
-                  <div>
-                    <strong>Free Doorstep Test Drive</strong>
-                    <p>Our mobile technician brings the vehicle directly to your home or office.</p>
-                  </div>
-                </div>
-
-                <div className="hfg-point">
-                  <div className="hfg-point-num">03</div>
-                  <div>
-                    <strong>7-Day Trial & RC Transfer</strong>
-                    <p>Drive for 7 days. If you don't love it, return it for 100% money back.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="hfg-hubs-box">
-              <h3>Regional Inspection & Delivery Hubs</h3>
-              <div className="hhb-list">
-                <div className="hhb-item">
-                  <div className="hhb-dot" />
-                  <div>
-                    <strong>Ahmedabad Central Hub</strong>
-                    <span>SG Highway, Bodakdev • 450+ Certified Cars</span>
-                  </div>
-                </div>
-
-                <div className="hhb-item">
-                  <div className="hhb-dot" />
-                  <div>
-                    <strong>Surat Ring Road Center</strong>
-                    <span>Luxuria Business Hub, Surat • 280+ Cars</span>
-                  </div>
-                </div>
-
-                <div className="hhb-item">
-                  <div className="hhb-dot" />
-                  <div>
-                    <strong>Vadodara Technical Station</strong>
-                    <span>R.C. Dutt Road, Alkapuri • 190+ Cars</span>
-                  </div>
-                </div>
-
-                <div className="hhb-item">
-                  <div className="hhb-dot" />
-                  <div>
-                    <strong>Rajkot 150ft Delivery Desk</strong>
-                    <span>Indira Circle, Rajkot • 140+ Cars</span>
-                  </div>
-                </div>
-              </div>
-
-              <button className="hhb-cta-btn" onClick={() => navigate("browse")}>
-                Find Cars Near Me →
-              </button>
-            </div>
           </div>
         </div>
       </section>
