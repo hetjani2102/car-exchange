@@ -61,6 +61,234 @@
   font-weight: 600;
 }
 
+/* CAROBVIOUS-INSPIRED VDP TOP HEADER STRIP & KEY SPECS */
+.vdp-blue-word {
+  color: #0051ff;
+}
+
+.vdp-track-underline {
+  width: 64px;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -55deg,
+    #0051ff 0 8px,
+    transparent 8px 12px
+  );
+}
+
+.vdp-top-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.vdp-th-left {
+  flex: 1;
+  min-width: 280px;
+}
+
+.vdp-title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.4px;
+  color: #11141a;
+  margin: 0;
+  line-height: 1.15;
+}
+
+.vdp-dealer-strip {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.vdp-ds-logo {
+  width: 44px;
+  height: 36px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vdp-ds-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vdp-ds-info strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.vdp-ds-info span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.vdp-ds-inv-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0051ff;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.vdp-ds-inv-btn:hover {
+  background: #0051ff;
+  border-color: #0051ff;
+  color: #ffffff;
+}
+
+.vdp-price-float-card {
+  background: #ffffff;
+  border: 1px solid #e6e8ec;
+  border-radius: 16px;
+  padding: 18px 24px;
+  min-width: 280px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vdp-pfc-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #64748b;
+}
+
+.vdp-pfc-val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  color: #0051ff;
+  line-height: 1.15;
+}
+
+.vdp-pfc-emi {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* KEY SPECS ICON-TILE PANEL */
+.vdp-keyspecs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.vdp-ks-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.vdp-ks-head h2 {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  margin: 0;
+  color: #11141a;
+}
+
+.vdp-ks-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 99px;
+}
+
+.vdp-ks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.vdp-ks-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.vdp-ks-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid #bfdbfe;
+  background: #eff6ff;
+  color: #0051ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vdp-ks-item span {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.vdp-ks-item strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+@media (max-width: 820px) {
+  .vdp-ks-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vdp-title {
+    font-size: 24px;
+  }
+  .vdp-price-float-card {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .vdp-ks-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* LAYOUT */
 .detail-layout {
   display: grid;

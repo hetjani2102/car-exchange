@@ -145,6 +145,41 @@ export default function DetailPage() {
           <span>{car.year} {car.make} {car.model}</span>
         </div>
 
+        {/* CAROBVIOUS-INSPIRED VDP TOP VEHICLE HEADER STRIP */}
+        <div className="vdp-top-header">
+          <div className="vdp-th-left">
+            <h1 className="vdp-title">
+              {car.year} {car.make} <span className="vdp-blue-word">{car.model}</span>
+            </h1>
+            <div className="vdp-track-underline" />
+
+            <div className="vdp-dealer-strip">
+              <div className="vdp-ds-logo">
+                <BrandMark name={car.make} size={22} />
+              </div>
+              <div className="vdp-ds-info">
+                <strong>{car.seller}</strong>
+                <span>{car.sellerType || "Verified Hub"} · {car.location}, Gujarat</span>
+              </div>
+              <div className="vdp-ds-actions">
+                <button
+                  type="button"
+                  className="vdp-ds-inv-btn"
+                  onClick={() => navigate("browse")}
+                >
+                  View {car.location} Inventory ↗
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="vdp-price-float-card">
+            <span className="vdp-pfc-label">Direct Certified Price</span>
+            <strong className="vdp-pfc-val">{formatPrice(car.price)}</strong>
+            <span className="vdp-pfc-emi">EMI from {formatEMI(car.price)} · 0% Commission</span>
+          </div>
+        </div>
+
         <div className="detail-layout">
           {/* LEFT COLUMN: Gallery & Deep Tabs */}
           <div className="detail-left">
@@ -201,27 +236,66 @@ export default function DetailPage() {
               )}
             </div>
 
-            {/* AMMO / AUDI STYLE FEATURE HIGHLIGHTS BENTO STRIP */}
-            <div className="bento-highlights-strip">
-              <div className="bhs-card">
-                <span className="bhs-kicker">Powertrain</span>
-                <strong className="bhs-val">{car.engine}</strong>
-                <span className="bhs-sub">{car.transmission} • {car.fuel}</span>
+            {/* CAROBVIOUS-INSPIRED KEY SPECS ICON-TILE PANEL */}
+            <div className="vdp-keyspecs-card">
+              <div className="vdp-ks-head">
+                <div>
+                  <h2>KEY <span className="vdp-blue-word">SPECS</span></h2>
+                  <div className="vdp-track-underline" />
+                </div>
+                <span className="vdp-ks-score">
+                  <Icon name="shield" size={13} color="#059669" /> {car.inspectionScore || 96}/100 Certified
+                </span>
               </div>
-              <div className="bhs-card">
-                <span className="bhs-kicker">Odometer & History</span>
-                <strong className="bhs-val">{car.km.toLocaleString("en-IN")} km</strong>
-                <span className="bhs-sub">{car.owners === 1 ? "1st Owner (Single Hand)" : `${car.owners} Owners`}</span>
-              </div>
-              <div className="bhs-card">
-                <span className="bhs-kicker">Efficiency / Range</span>
-                <strong className="bhs-val">{car.mileage || "18.5 kmpl"}</strong>
-                <span className="bhs-sub">{car.color} • {car.seats || 5} Seats</span>
-              </div>
-              <div className="bhs-card highlight-green">
-                <span className="bhs-kicker">Inspection Score</span>
-                <strong className="bhs-val">{car.inspectionScore || 96} / 100</strong>
-                <span className="bhs-sub">{car.rto || "GJ Registered"}</span>
+
+              <div className="vdp-ks-grid">
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="fuel" size={18} /></div>
+                  <div>
+                    <span>Fuel Type</span>
+                    <strong>{car.fuel}</strong>
+                  </div>
+                </div>
+
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="gear" size={18} /></div>
+                  <div>
+                    <span>Transmission</span>
+                    <strong>{car.transmission}</strong>
+                  </div>
+                </div>
+
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="settings" size={18} /></div>
+                  <div>
+                    <span>Engine</span>
+                    <strong>{car.engine}</strong>
+                  </div>
+                </div>
+
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="speedometer" size={18} /></div>
+                  <div>
+                    <span>Odometer</span>
+                    <strong>{car.km.toLocaleString("en-IN")} km</strong>
+                  </div>
+                </div>
+
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="user" size={18} /></div>
+                  <div>
+                    <span>Ownership</span>
+                    <strong>{car.owners === 1 ? "1st Owner" : `${car.owners} Owners`}</strong>
+                  </div>
+                </div>
+
+                <div className="vdp-ks-item">
+                  <div className="vdp-ks-icon"><Icon name="mapPin" size={18} /></div>
+                  <div>
+                    <span>RTO & City</span>
+                    <strong>{car.rto || `${car.location}, GJ`}</strong>
+                  </div>
+                </div>
               </div>
             </div>
 
