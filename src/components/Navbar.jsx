@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useApp } from "../context/AppContext";
+import { useApp, getInitials } from "../context/AppContext";
 import Icon from "./Icon";
 import { LOCATIONS } from "../data/cars";
 import "./Navbar.css";
@@ -107,7 +107,7 @@ export default function Navbar() {
           {user ? (
             <div className="ah-user-wrap" ref={userRef}>
               <button className="ah-user-pill" onClick={() => setUserDropdown(o => !o)}>
-                <span className="ah-user-avatar">{user.name?.[0]?.toUpperCase() || "U"}</span>
+                <span className="ah-user-avatar">{getInitials(user.name)}</span>
                 <span className="ah-user-name">{user.name.split(" ")[0]}</span>
                 <Icon name="chevronDown" size={12} />
               </button>

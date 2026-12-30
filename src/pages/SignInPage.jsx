@@ -1,15 +1,20 @@
 import { useState } from "react";
-import { useApp } from "../context/AppContext";
-import { isValidEmail } from "../utils/validation";
+import { useApp, formatNameFromEmail } from "../context/AppContext";
+import { isValidEmail, isValidName } from "../utils/validation";
 import Icon from "../components/Icon";
 import "./AuthPages.css";
 
 export default function SignInPage() {
-  const { navigate, login, showToast } = useApp();
-  const [form, setForm] = useState({ email: "", password: "" });
+  const { navigate, signInWithEmail, accounts, login, showToast } = useApp();
+  const [form, setForm] = useState({ email: "", fullName: "", password: "" });
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState({});
+
+  const matchedAccount = accounts?.find(
+    a => a.email === form.email.trim().toLowerCase()
+  );
+  const showNameField = isValidEmail(form.email) && !matchedAccount;
 
   const set = (k, v) => {
     setForm(f => ({ ...f, [k]: v }));
@@ -20,6 +25,9 @@ export default function SignInPage() {
     const e = {};
     if (!form.email.trim()) e.email = "Email address is required";
     else if (!isValidEmail(form.email)) e.email = "Enter a valid email (e.g. name@domain.com)";
+    if (form.fullName.trim() && !isValidName(form.fullName)) {
+      e.fullName = "Enter a valid name (letters only, min 2 characters)";
+    }
     if (!form.password) e.password = "Password is required";
     else if (form.password.length < 6) e.password = "Password must be at least 6 characters";
     return e;
@@ -34,17 +42,22 @@ export default function SignInPage() {
     }
     setLoading(true);
     setTimeout(() => {
-      login({
-        name: "Arjun Patel",
+      const res = signInWithEmail({
         email: form.email,
-        phone: "+91 98765 43210",
-        city: "Ahmedabad",
-        joined: "January 2025"
+        password: form.password,
+        fullName: form.fullName
       });
-      showToast("Welcome back, Arjun! 👋", "success");
+      if (!res.ok) {
+        setErrors({ password: res.error });
+        showToast(res.error, "warn");
+        setLoading(false);
+        return;
+      }
+      const firstName = res.user.name.split(" ")[0];
+      showToast(`Welcome back, ${firstName}!`, "success");
       navigate("home");
       setLoading(false);
-    }, 650);
+    }, 450);
   };
 
   const handleDemo = () => {
@@ -55,12 +68,13 @@ export default function SignInPage() {
         email: "arjun.patel@carexchange.in",
         phone: "+91 98765 43210",
         city: "Ahmedabad",
-        joined: "March 2025"
+        joined: "March 2025",
+        role: "Demo Buyer Account"
       });
-      showToast("Signed in as Demo User (Arjun Patel)", "success");
+      showToast("Signed in to Demo Buyer mode", "success");
       navigate("home");
       setLoading(false);
-    }, 400);
+    }, 350);
   };
 
   const handleGuest = () => {
@@ -189,18 +203,44 @@ export default function SignInPage() {
                   <Icon name="mail" size={16} />
                   <input
                     type="email"
-                    placeholder="arjun.patel@gmail.com"
+                    placeholder="you@example.com"
                     value={form.email}
                     onChange={e => set("email", e.target.value)}
                     autoComplete="email"
                   />
                 </div>
+                {matchedAccount && (
+                  <span className="field-valid-hint">
+                    <Icon name="check" size={12} /> Registered account: {matchedAccount.name}
+                  </span>
+                )}
                 {errors.email && (
                   <span className="field-error-msg">
                     <Icon name="info" size={12} /> {errors.email}
                   </span>
                 )}
               </div>
+
+              {showNameField && (
+                <div className={`ah-field ${errors.fullName ? "has-error" : ""}`}>
+                  <label>Your Full Name</label>
+                  <div className="ah-input-box">
+                    <Icon name="user" size={16} />
+                    <input
+                      type="text"
+                      placeholder={formatNameFromEmail(form.email)}
+                      value={form.fullName}
+                      onChange={e => set("fullName", e.target.value)}
+                      autoComplete="name"
+                    />
+                  </div>
+                  {errors.fullName && (
+                    <span className="field-error-msg">
+                      <Icon name="info" size={12} /> {errors.fullName}
+                    </span>
+                  )}
+                </div>
+              )}
 
               <div className={`ah-field ${errors.password ? "has-error" : ""}`}>
                 <div className="ah-field-top">

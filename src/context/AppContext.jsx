@@ -3,18 +3,51 @@ import { CARS as INITIAL_CARS } from "../data/cars";
 
 const AppContext = createContext(null);
 
+export function formatNameFromEmail(email) {
+  const local = (email || "").split("@")[0] || "Member";
+  const parts = local
+    .replace(/[0-9]+/g, " ")
+    .split(/[._\-\s]+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "CarExchange Member";
+  return parts
+    .map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())
+    .join(" ");
+}
+
+export function getInitials(name) {
+  const parts = (name || "U").trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 export function AppProvider({ children }) {
-  // User Authentication (persisted)
+  // Registered User Accounts Directory (persisted locally)
+  const [accounts, setAccounts] = useState(() => {
+    try {
+      const saved = localStorage.getItem("ce_accounts");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Active User Session (persisted)
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem("ce_user");
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.name === "Arjun Patel" && parsed.email && parsed.email !== "arjun.patel@carexchange.in") {
+        parsed.name = formatNameFromEmail(parsed.email);
+      }
+      return parsed;
     } catch {
       return null;
     }
   });
 
-  // Page routing: If not logged in, ask to sign in / login on open; if logged in, go to home!
+  // Page routing: If not logged in, present Sign In gateway on open; if logged in, open Home
   const [page, setPage] = useState(() => {
     try {
       const savedUser = localStorage.getItem("ce_user");
@@ -22,7 +55,6 @@ export function AppProvider({ children }) {
       if (savedUser) {
         return hash || "home";
       }
-      // Not authenticated on initial visit -> present login / sign in gateway
       return hash === "register" ? "register" : "signin";
     } catch {
       return "signin";
@@ -34,19 +66,17 @@ export function AppProvider({ children }) {
   const [compareCars, setCompareCars] = useState([]);
   const [selectedCity, setSelectedCity] = useState("Ahmedabad");
 
-  // Marketplace Listings: Always ensure fresh INITIAL_CARS with local authentic images
+  // Marketplace Listings: Always refresh stock inventory while keeping user-added cars
   const [cars, setCars] = useState(() => {
     try {
-      // Clear legacy storage keys
       ["ce_marketplace_cars", "ce_marketplace_cars_v2", "ce_marketplace_cars_v3", "ce_marketplace_cars_v4", "ce_marketplace_cars_v5", "ce_marketplace_cars_v6"].forEach(k => {
-        try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+        try { localStorage.removeItem(k); } catch { /* ignore */ }
       });
 
       const saved = localStorage.getItem("ce_marketplace_cars_v7");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          // Keep user-added custom cars (id > 100) while strictly using fresh INITIAL_CARS for stock inventory
           const userCars = parsed.filter(c => c.id > 100);
           return [...INITIAL_CARS, ...userCars];
         }
@@ -87,6 +117,16 @@ export function AppProvider({ children }) {
     }
   });
 
+  // Loan Pre-Approval Applications (persisted)
+  const [loanApplications, setLoanApplications] = useState(() => {
+    try {
+      const saved = localStorage.getItem("ce_loans");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
   // Quick Search filters transferred across pages
   const [browseFilters, setBrowseFilters] = useState({
     search: "",
@@ -101,6 +141,10 @@ export function AppProvider({ children }) {
   const toastTimer = useRef(null);
 
   // Sync to localStorage
+  useEffect(() => {
+    localStorage.setItem("ce_accounts", JSON.stringify(accounts));
+  }, [accounts]);
+
   useEffect(() => {
     localStorage.setItem("ce_marketplace_cars_v7", JSON.stringify(cars));
   }, [cars]);
@@ -122,7 +166,11 @@ export function AppProvider({ children }) {
     localStorage.setItem("ce_reservations", JSON.stringify(reservations));
   }, [reservations]);
 
-  // Browser History synchronization (enables physical/browser Back button and native forward)
+  useEffect(() => {
+    localStorage.setItem("ce_loans", JSON.stringify(loanApplications));
+  }, [loanApplications]);
+
+  // Browser History synchronization
   useEffect(() => {
     const handlePopState = (e) => {
       if (e.state && e.state.page) {
@@ -159,7 +207,7 @@ export function AppProvider({ children }) {
       const stateObj = { page: to, carId: data?.id || (to === "detail" ? selectedCar?.id : null) };
       window.history.pushState(stateObj, "", `#${to}`);
     } catch {
-      // ignore in environments with restricted history
+      // ignore in restricted history environments
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -188,7 +236,7 @@ export function AppProvider({ children }) {
         showToast("Removed from your saved cars", "default");
         return w.filter(c => c.id !== car.id);
       }
-      showToast(`Saved ${car.make} ${car.model} to wishlist! ❤️`, "success");
+      showToast(`Saved ${car.make} ${car.model} to wishlist`, "success");
       return [...w, car];
     });
   }, [user, showToast, navigate]);
@@ -196,7 +244,7 @@ export function AppProvider({ children }) {
   const toggleCompare = useCallback((car) => {
     setCompareCars(prev => {
       if (prev.find(c => c.id === car.id)) {
-        showToast(`Removed from comparison`, "default");
+        showToast("Removed from comparison", "default");
         return prev.filter(c => c.id !== car.id);
       }
       if (prev.length >= 3) {
@@ -215,8 +263,10 @@ export function AppProvider({ children }) {
       verified: true,
       inspectionScore: 94,
       posted: "Just now",
+      status: "Active",
       rating: 5.0,
       reviews: 0,
+      ownerEmail: user?.email?.toLowerCase() || null,
       seller: user?.name ? `${user.name} (Direct Seller)` : "Verified Individual",
       sellerType: "Direct Owner",
       phone: user?.phone || "+91 98980 12345",
@@ -225,9 +275,25 @@ export function AppProvider({ children }) {
       ...newCar
     };
     setCars(prev => [fullCar, ...prev]);
-    showToast("🎉 Listing verified and published to live marketplace!", "success");
+    showToast("Listing verified and published to live marketplace!", "success");
     return fullCar;
   }, [user, showToast]);
+
+  const toggleListingStatus = useCallback((carId, nextStatus) => {
+    setCars(prev => prev.map(car => {
+      if (car.id !== carId) return car;
+      const resolved = nextStatus || (car.status === "Paused" ? "Active" : "Paused");
+      return { ...car, status: resolved };
+    }));
+    showToast(`Listing updated to ${nextStatus || "updated status"}`, "success");
+  }, [showToast]);
+
+  const deleteListing = useCallback((carId) => {
+    setCars(prev => prev.filter(c => c.id !== carId));
+    setWishlist(prev => prev.filter(c => c.id !== carId));
+    setCompareCars(prev => prev.filter(c => c.id !== carId));
+    showToast("Listing removed from marketplace", "default");
+  }, [showToast]);
 
   const bookTestDrive = useCallback((car, details) => {
     const newBooking = {
@@ -246,9 +312,27 @@ export function AppProvider({ children }) {
       bookedAt: new Date().toLocaleDateString("en-IN")
     };
     setBookings(prev => [newBooking, ...prev]);
-    showToast(`Test drive scheduled: ${details.date} at ${details.time}!`, "success");
+    showToast(`Test drive scheduled: ${details.date} at ${details.time}`, "success");
     return newBooking;
   }, [user, showToast]);
+
+  const cancelBooking = useCallback((bookingId) => {
+    setBookings(prev => prev.map(b =>
+      b.id === bookingId
+        ? { ...b, status: "Cancelled", cancelledAt: new Date().toLocaleDateString("en-IN") }
+        : b
+    ));
+    showToast(`Test drive #${bookingId} cancelled`, "default");
+  }, [showToast]);
+
+  const rescheduleBooking = useCallback((bookingId, date, time) => {
+    setBookings(prev => prev.map(b =>
+      b.id === bookingId
+        ? { ...b, date, time, status: "Rescheduled" }
+        : b
+    ));
+    showToast(`Test drive rescheduled to ${date} at ${time}`, "success");
+  }, [showToast]);
 
   const reserveCar = useCallback((car, reservationDetails) => {
     const refCode = "RES-" + Math.floor(100000 + Math.random() * 900000);
@@ -272,6 +356,138 @@ export function AppProvider({ children }) {
     return newReservation;
   }, [user, showToast]);
 
+  const cancelReservation = useCallback((reservationId) => {
+    setReservations(prev => prev.map(r =>
+      r.id === reservationId
+        ? {
+            ...r,
+            status: "Cancelled · ₹999 Refund Initiated",
+            refundedAt: new Date().toLocaleString("en-IN")
+          }
+        : r
+    ));
+    showToast(`₹999 refund initiated for #${reservationId}. Credited in 15 mins.`, "success");
+  }, [showToast]);
+
+  const applyForLoan = useCallback((car, loanDetails) => {
+    const appId = "LOAN-" + Date.now().toString().slice(-6);
+    const newLoan = {
+      id: appId,
+      carId: car.id,
+      carName: `${car.year} ${car.make} ${car.model}`,
+      carImage: car.image,
+      carPrice: car.price,
+      principal: Math.round(loanDetails.principal),
+      emi: Math.round(loanDetails.emi),
+      tenureYears: loanDetails.tenureYears,
+      interestRate: loanDetails.interestRate,
+      applicantName: user?.name || "Buyer",
+      applicantPhone: user?.phone || "+91 98000 00000",
+      bankPartner: "HDFC / ICICI Auto Finance",
+      status: "Pre-Approved Eligible",
+      appliedAt: new Date().toLocaleDateString("en-IN")
+    };
+    setLoanApplications(prev => [newLoan, ...prev]);
+    showToast(`Loan application #${appId} submitted for pre-approval!`, "success");
+    return newLoan;
+  }, [user, showToast]);
+
+  const registerAccount = useCallback((data) => {
+    const cleanEmail = (data.email || "").trim().toLowerCase();
+    const existing = accounts.find(a => a.email === cleanEmail);
+    if (existing) {
+      return { ok: false, error: "An account with this email already exists. Please sign in instead." };
+    }
+    const cleanPhone = data.phone.startsWith("+91") ? data.phone : `+91 ${data.phone.replace(/^\+?91\s*/, "")}`;
+    const joinedStr = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    const newAccount = {
+      name: data.name.trim(),
+      email: cleanEmail,
+      phone: cleanPhone,
+      city: data.city || "Ahmedabad",
+      password: data.password,
+      joined: joinedStr,
+      role: "Verified Buyer & Seller",
+      bio: `CarExchange member in ${data.city || "Ahmedabad"}, Gujarat.`
+    };
+    setAccounts(prev => [...prev, newAccount]);
+    const { password: _pw, ...publicUser } = newAccount;
+    setUser(publicUser);
+    return { ok: true, user: publicUser };
+  }, [accounts]);
+
+  const signInWithEmail = useCallback(({ email, password, fullName }) => {
+    const cleanEmail = (email || "").trim().toLowerCase();
+    const existing = accounts.find(a => a.email === cleanEmail);
+
+    if (existing) {
+      if (existing.password && password !== existing.password) {
+        return { ok: false, error: "Incorrect password. Please check your password and try again." };
+      }
+      const { password: _pw, ...publicUser } = existing;
+      const updatedUser = fullName && fullName.trim()
+        ? { ...publicUser, name: fullName.trim() }
+        : publicUser;
+      if (fullName && fullName.trim() && fullName.trim() !== existing.name) {
+        setAccounts(prev => prev.map(a => a.email === cleanEmail ? { ...a, name: fullName.trim() } : a));
+      }
+      setUser(updatedUser);
+      return { ok: true, user: updatedUser };
+    }
+
+    // First-time sign-in with an email not yet in local directory: derive real name or use provided name
+    const resolvedName = (fullName || "").trim() || formatNameFromEmail(cleanEmail);
+    const joinedStr = new Date().toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+    const createdAccount = {
+      name: resolvedName,
+      email: cleanEmail,
+      phone: "",
+      city: selectedCity || "Ahmedabad",
+      password,
+      joined: joinedStr,
+      role: "Verified Buyer & Seller",
+      bio: `CarExchange member in ${selectedCity || "Ahmedabad"}, Gujarat.`
+    };
+    setAccounts(prev => [...prev, createdAccount]);
+    const { password: _pw, ...publicUser } = createdAccount;
+    setUser(publicUser);
+    return { ok: true, user: publicUser };
+  }, [accounts, selectedCity]);
+
+  const updateUserProfile = useCallback((updates) => {
+    if (!user) return;
+    const cleanPhone = updates.phone
+      ? (updates.phone.startsWith("+91") ? updates.phone : `+91 ${updates.phone.replace(/^\+?91\s*/, "")}`)
+      : user.phone;
+
+    const updatedUser = {
+      ...user,
+      ...updates,
+      name: (updates.name || user.name).trim(),
+      phone: cleanPhone,
+      city: updates.city || user.city
+    };
+
+    setUser(updatedUser);
+
+    const emailKey = updatedUser.email?.toLowerCase();
+    if (emailKey) {
+      setAccounts(prev => prev.map(a =>
+        a.email === emailKey
+          ? { ...a, name: updatedUser.name, phone: updatedUser.phone, city: updatedUser.city, role: updatedUser.role, bio: updatedUser.bio }
+          : a
+      ));
+      setCars(prev => prev.map(c =>
+        c.ownerEmail === emailKey
+          ? { ...c, seller: `${updatedUser.name} (Direct Seller)`, phone: updatedUser.phone || c.phone, location: updatedUser.city || c.location }
+          : c
+      ));
+    }
+
+    showToast("Profile updated successfully", "success");
+    return updatedUser;
+  }, [user, showToast]);
+
   const login = useCallback((userData) => {
     setUser(userData);
   }, []);
@@ -292,7 +508,13 @@ export function AppProvider({ children }) {
         setSelectedCar,
         cars,
         addListing,
+        toggleListingStatus,
+        deleteListing,
         user,
+        accounts,
+        registerAccount,
+        signInWithEmail,
+        updateUserProfile,
         login,
         logout,
         wishlist,
@@ -302,8 +524,13 @@ export function AppProvider({ children }) {
         setCompareCars,
         bookings,
         bookTestDrive,
+        cancelBooking,
+        rescheduleBooking,
         reservations,
         reserveCar,
+        cancelReservation,
+        loanApplications,
+        applyForLoan,
         selectedCity,
         setSelectedCity,
         browseFilters,

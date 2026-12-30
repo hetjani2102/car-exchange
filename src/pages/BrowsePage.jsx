@@ -71,6 +71,7 @@ export default function BrowsePage() {
 
   const filtered = useMemo(() => {
     return cars.filter(car => {
+      if (car.status === "Paused" || car.status === "Sold") return false;
       if (search) {
         const text = `${car.make} ${car.model} ${car.year} ${car.location} ${car.color} ${car.fuel} ${car.transmission}`.toLowerCase();
         if (!text.includes(search.toLowerCase())) return false;

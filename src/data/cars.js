@@ -561,13 +561,33 @@ export const formatEMI = (price) => {
   return `₹${Math.round(emi).toLocaleString("en-IN")}/mo`;
 };
 
+export const BRAND_LOGOS = {
+  toyota: "/images/brands/toyota.png",
+  hyundai: "/images/brands/hyundai.png",
+  honda: "/images/brands/honda.png",
+  maruti: "/images/brands/maruti.png",
+  tata: "/images/brands/tata.png",
+  kia: "/images/brands/kia.png",
+  bmw: "/images/brands/bmw.png",
+  mercedes: "/images/brands/mercedes.png",
+  "mercedes-benz": "/images/brands/mercedes.png",
+  mahindra: "/images/brands/mahindra.png",
+  volkswagen: "/images/brands/volkswagen.png",
+  skoda: "/images/brands/skoda.png",
+  mg: "/images/brands/mg.png",
+  ford: "/images/brands/ford.png",
+  jeep: "/images/brands/jeep.png",
+  renault: "/images/brands/renault.png",
+  nissan: "/images/brands/nissan.png"
+};
+
 export const BRANDS = [
-  { name: "Toyota", short: "T", color: "#dc2626", bg: "#fef2f2", count: "140+ cars" },
-  { name: "Hyundai", short: "H", color: "#1d4ed8", bg: "#eff6ff", count: "210+ cars" },
-  { name: "Honda", short: "HD", color: "#b91c1c", bg: "#fef2f2", count: "125+ cars" },
-  { name: "Maruti", short: "MS", color: "#2563eb", bg: "#eff6ff", count: "340+ cars" },
-  { name: "Tata", short: "TA", color: "#0369a1", bg: "#f0f9ff", count: "180+ cars" },
-  { name: "Kia", short: "KIA", color: "#0f172a", bg: "#f1f5f9", count: "95+ cars" },
-  { name: "BMW", short: "BMW", color: "#0284c7", bg: "#f0f9ff", count: "45+ cars" },
-  { name: "Mercedes", short: "MB", color: "#334155", bg: "#f8fafc", count: "38+ cars" }
+  { name: "Toyota", short: "T", logo: BRAND_LOGOS.toyota, color: "#dc2626", bg: "#fef2f2", count: "140+ cars" },
+  { name: "Hyundai", short: "H", logo: BRAND_LOGOS.hyundai, color: "#1d4ed8", bg: "#eff6ff", count: "210+ cars" },
+  { name: "Honda", short: "HD", logo: BRAND_LOGOS.honda, color: "#b91c1c", bg: "#fef2f2", count: "125+ cars" },
+  { name: "Maruti", short: "MS", logo: BRAND_LOGOS.maruti, color: "#2563eb", bg: "#eff6ff", count: "340+ cars" },
+  { name: "Tata", short: "TA", logo: BRAND_LOGOS.tata, color: "#0369a1", bg: "#f0f9ff", count: "180+ cars" },
+  { name: "Kia", short: "KIA", logo: BRAND_LOGOS.kia, color: "#0f172a", bg: "#f1f5f9", count: "95+ cars" },
+  { name: "BMW", short: "BMW", logo: BRAND_LOGOS.bmw, color: "#0284c7", bg: "#f0f9ff", count: "45+ cars" },
+  { name: "Mercedes", short: "MB", logo: BRAND_LOGOS.mercedes, color: "#334155", bg: "#f8fafc", count: "38+ cars" }
 ];

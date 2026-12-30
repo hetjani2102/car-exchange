@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { formatPrice, formatEMI } from "../data/cars";
 import { isValidIndianPhone, isValidName, isFutureOrTodayDate } from "../utils/validation";
 import { CarCard } from "../components/CarCard";
+import BrandMark from "../components/BrandMark";
 import Icon from "../components/Icon";
 import "./DetailPage.css";
 
@@ -40,33 +41,34 @@ const INSPECTION_CATEGORIES = [
 ];
 
 export default function DetailPage() {
-  const { selectedCar: car, cars, navigate, goBack, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar } = useApp();
+  const { selectedCar: car, cars, user, navigate, goBack, toggleWishlist, wishlist, showToast, bookTestDrive, reserveCar, applyForLoan } = useApp();
   const [activePhoto, setActivePhoto] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
   const [testDriveModal, setTestDriveModal] = useState(false);
   const [contactModal, setContactModal] = useState(false);
   const [reserveModal, setReserveModal] = useState(false);
   const [reserveReceipt, setReserveReceipt] = useState(null);
+  const [loanSubmitted, setLoanSubmitted] = useState(null);
 
   // EMI Calculator states
   const [downPaymentPct, setDownPaymentPct] = useState(20);
   const [tenureYears, setTenureYears] = useState(5);
   const interestRate = 8.75; // Annual %
 
-  // Test drive form
+  // Test drive form (pre-filled for signed-in buyer)
   const [tdForm, setTdForm] = useState({
     date: new Date(Date.now() + 86400000).toISOString().split("T")[0],
     time: "11:00 AM",
     deliveryType: "Doorstep Delivery (Home / Office)",
-    name: "",
-    phone: ""
+    name: user?.name || "",
+    phone: (user?.phone || "").replace(/^\+91\s*/, "")
   });
   const [tdErrors, setTdErrors] = useState({});
 
-  // Reservation form
+  // Reservation form (pre-filled for signed-in buyer)
   const [resForm, setResForm] = useState({
-    name: "",
-    phone: "",
+    name: user?.name || "",
+    phone: (user?.phone || "").replace(/^\+91\s*/, ""),
     paymentMethod: "UPI (Google Pay / PhonePe / Paytm)"
   });
   const [resErrors, setResErrors] = useState({});
@@ -432,9 +434,29 @@ export default function DetailPage() {
                         </div>
                       </div>
 
-                      <button className="esb-apply-btn" onClick={() => showToast("Loan pre-approval application initiated!", "success")}>
-                        Apply for Instant Car Loan →
-                      </button>
+                      {loanSubmitted && loanSubmitted.carId === car.id ? (
+                        <div style={{ marginTop: 12, padding: "12px 14px", borderRadius: 10, background: "#ecfdf5", border: "1px solid #a7f3d0", fontSize: 13, color: "#065f46" }}>
+                          <strong>Pre-Approval Submitted (#{loanSubmitted.id})</strong>
+                          <div style={{ marginTop: 4 }}>Track this loan request in your Profile Dashboard.</div>
+                          <button
+                            type="button"
+                            onClick={() => navigate("profile")}
+                            style={{ marginTop: 8, background: "#059669", color: "#fff", border: "none", padding: "6px 12px", borderRadius: 7, fontSize: 12, fontWeight: 600, cursor: "pointer" }}
+                          >
+                            View in Profile →
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          className="esb-apply-btn"
+                          onClick={() => {
+                            const app = applyForLoan(car, { principal, emi: calculatedEMI, tenureYears, interestRate });
+                            setLoanSubmitted(app);
+                          }}
+                        >
+                          Apply for Instant Car Loan →
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -477,7 +499,16 @@ export default function DetailPage() {
                       <button className="sp-btn-phone" onClick={() => setContactModal(true)}>
                         <Icon name="phone" size={16} /> Call Seller ({car.phone})
                       </button>
-                      <button className="sp-btn-whatsapp" onClick={() => showToast("Opening WhatsApp chat with seller...", "success")}>
+                      <button
+                        className="sp-btn-whatsapp"
+                        onClick={() => {
+                          const raw = (car.phone || "+919898012345").replace(/\D/g, "");
+                          const waPhone = raw.length === 10 ? `91${raw}` : raw;
+                          const msg = `Hi ${car.seller}, I am interested in your ${car.year} ${car.make} ${car.model} listed on CarExchange (${formatPrice(car.price)}). Is it available for inspection?`;
+                          window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+                          showToast("Opening WhatsApp chat with seller...", "success");
+                        }}
+                      >
                         Chat on WhatsApp
                       </button>
                     </div>
@@ -491,7 +522,10 @@ export default function DetailPage() {
           <div className="detail-right">
             <div className="pricing-action-card">
               <div className="pac-header">
-                <span className="pac-make">{car.make}</span>
+                <span className="pac-make" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                  <BrandMark name={car.make} size={18} />
+                  <span>{car.make}</span>
+                </span>
                 <h2>{car.year} {car.model}</h2>
                 <div className="pac-loc">
                   <Icon name="mapPin" size={13} /> {car.location}, Gujarat

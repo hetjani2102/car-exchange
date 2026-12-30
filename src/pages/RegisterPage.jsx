@@ -7,7 +7,7 @@ import "./AuthPages.css";
 const CITIES = ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Gandhinagar", "Anand", "Bharuch", "Jamnagar", "Bhavnagar"];
 
 export default function RegisterPage() {
-  const { navigate, login, showToast } = useApp();
+  const { navigate, registerAccount, showToast } = useApp();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -45,17 +45,23 @@ export default function RegisterPage() {
     }
     setLoading(true);
     setTimeout(() => {
-      login({
+      const res = registerAccount({
         name: form.name,
         email: form.email,
-        phone: form.phone.startsWith("+91") ? form.phone : `+91 ${form.phone}`,
+        phone: form.phone,
         city: form.city,
-        joined: "March 2025"
+        password: form.password
       });
-      showToast("Account created successfully! Welcome to CarExchange 🎉", "success");
+      if (!res.ok) {
+        setErrors({ email: res.error });
+        showToast(res.error, "warn");
+        setLoading(false);
+        return;
+      }
+      showToast(`Account created! Welcome, ${res.user.name.split(" ")[0]}`, "success");
       navigate("home");
       setLoading(false);
-    }, 700);
+    }, 500);
   };
 
   const handleGuest = () => {
@@ -167,7 +173,7 @@ export default function RegisterPage() {
                   <div className="ah-input-box">
                     <Icon name="user" size={16} />
                     <input
-                      placeholder="Arjun Patel"
+                      placeholder="Your full name"
                       value={form.name}
                       onChange={e => set("name", e.target.value)}
                     />

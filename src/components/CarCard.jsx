@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import Icon from "./Icon";
+import BrandMark from "./BrandMark";
 import { formatPrice, formatEMI } from "../data/cars";
 import "./CarCard.css";
 
@@ -36,8 +37,9 @@ export function CarCard({ car, compact }) {
       {/* Top Title Row */}
       <div className="ahc-top">
         <div className="ahc-titles">
-          <h3 className="ahc-title" title={`${car.make} ${car.model}`}>
-            {car.make} {car.model}
+          <h3 className="ahc-title" title={`${car.make} ${car.model}`} style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <BrandMark name={car.make} size={15} />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{car.make} {car.model}</span>
           </h3>
           <p className="ahc-sub">
             {car.year} · {car.type} · {car.transmission}
